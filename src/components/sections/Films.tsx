@@ -68,14 +68,7 @@ export function Films() {
           const poster = images[f.poster];
           return (
             <li key={f.reelUrl} className="w-[82vw] shrink-0 snap-start sm:w-[60vw] lg:w-[min(44vw,640px)]">
-              <a
-                href={f.reelUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cursor="Play"
-                aria-label={`${f.title}. ${f.couple}, ${f.meta}. ${copy.films.watch} (opens in a new tab)`}
-                className="group block"
-              >
+              <a href={f.reelUrl} target="_blank" rel="noopener noreferrer" data-cursor="Play" className="group block">
                 <div className="relative aspect-video overflow-hidden bg-ink-2">
                   <Image
                     src={poster.src}
@@ -106,6 +99,7 @@ export function Films() {
                 <p className="display mt-4 text-[clamp(1.35rem,2.2vw,2rem)] leading-tight font-[280]">{f.title}</p>
                 <p className="caption mt-2 text-smoke">
                   {f.couple} · {f.meta}
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </p>
               </a>
             </li>

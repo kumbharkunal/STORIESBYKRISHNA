@@ -20,7 +20,10 @@ export function InstagramStrip() {
     <section id="instagram" aria-labelledby="instagram-title" className="px-gutter py-section">
       <div className="mx-auto max-w-[1440px]">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 id="instagram-title" className="display text-[clamp(2rem,5.5vw,5rem)] leading-none font-[220]">
+          <h2
+            id="instagram-title"
+            className="display text-[clamp(1.5rem,8vw,5rem)] leading-none font-[220] [overflow-wrap:anywhere] lg:text-[clamp(2rem,5.5vw,5rem)]"
+          >
             {brand.handle}
           </h2>
           <ButtonLink href={contact.instagram} target="_blank" rel="noopener noreferrer" variant="outline">

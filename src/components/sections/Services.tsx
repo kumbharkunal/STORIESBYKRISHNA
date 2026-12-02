@@ -130,7 +130,6 @@ export function Services() {
                   href={whatsappLink(`Hi Stories By Krishna! I'd like to ask about: ${s.title}.`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`${s.title}: ${s.line} Ask about this on WhatsApp (opens in a new tab)`}
                   className="hidden w-full items-center gap-6 py-8 lg:flex"
                 >
                   <span lang="mr" aria-hidden className="w-14 shrink-0 text-2xl text-haldi">
@@ -138,6 +137,7 @@ export function Services() {
                   </span>
                   <span className="display flex-1 text-[clamp(2rem,4.2vw,4rem)] leading-[1] font-[260]">{s.title}</span>
                   <span className="max-w-[30ch] text-smoke">{s.line}</span>
+                  <span className="sr-only"> Ask about this on WhatsApp (opens in a new tab)</span>
                   <ArrowUpRight aria-hidden weight="light" className="size-7 shrink-0 text-bone/60" />
                 </a>
 

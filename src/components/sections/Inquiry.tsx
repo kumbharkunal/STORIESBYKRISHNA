@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useId, useState } from "react";
-import { Phone } from "@phosphor-icons/react";
+import { CaretDown, Phone } from "@phosphor-icons/react";
 import { images, type SiteImage } from "@/content/images.generated";
 import { chapters, contact, copy, eventTypes } from "@/content/site";
 import { buildInquiryText, isIndianMobile, whatsappUrl } from "@/lib/whatsapp";
@@ -103,13 +103,16 @@ export function Inquiry() {
             </label>
             <label>
               <span className="text-sm text-bone/85">Event</span>
-              <select name="type" className={field} defaultValue={eventTypes[0]}>
-                {eventTypes.map((t) => (
-                  <option key={t} value={t} className="bg-ink-2">
-                    {t}
-                  </option>
-                ))}
-              </select>
+              <span className="relative block">
+                <select name="type" className={`${field} appearance-none pr-10`} defaultValue={eventTypes[0]}>
+                  {eventTypes.map((t) => (
+                    <option key={t} value={t} className="bg-ink-2">
+                      {t}
+                    </option>
+                  ))}
+                </select>
+                <CaretDown aria-hidden weight="light" className="pointer-events-none absolute top-1/2 right-4 mt-1 size-4 -translate-y-1/2 text-bone/70" />
+              </span>
             </label>
             <label>
               <span className="text-sm text-bone/85">Date (optional)</span>

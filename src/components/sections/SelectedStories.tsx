@@ -88,21 +88,13 @@ export function SelectedStories() {
         <ol data-track className="flex w-max snap-x snap-mandatory gap-[clamp(1rem,2.5vw,2.5rem)] px-gutter motion-safe:snap-none">
           {stories.map((s, i) => {
             const img = images[s.image];
-            const names = s.names.join(" · ");
             return (
               <li
                 key={s.postUrl}
                 data-card
                 className="w-[min(80vw,calc((100svh-14rem)*0.8))] shrink-0 snap-start sm:w-[min(56vw,calc((100svh-14rem)*0.8))] lg:w-[min(38vw,560px,calc((100svh-17rem)*0.8))]"
               >
-                <a
-                  href={s.postUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor="View"
-                  aria-label={`${names}: ${s.event}${s.place ? `, ${s.place}` : ""}, ${s.date} (opens Instagram in a new tab)`}
-                  className="group block"
-                >
+                <a href={s.postUrl} target="_blank" rel="noopener noreferrer" data-cursor="View" className="group block">
                   <div className="@container relative aspect-[4/5] overflow-hidden bg-ink-2">
                     <div data-inner className="absolute inset-y-0 -inset-x-[8%]">
                       <Image
@@ -116,13 +108,15 @@ export function SelectedStories() {
                       />
                     </div>
                     <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/80 via-ink/30 to-transparent" />
-                    <p
-                      aria-hidden
-                      className="display absolute inset-x-0 bottom-[6%] px-[6%] text-[16cqi] leading-[0.9] font-[140] text-bone [text-shadow:0_1px_24px_rgb(0_0_0/0.35)]"
-                    >
+                    <p className="display absolute inset-x-0 bottom-[6%] px-[6%] text-[16cqi] leading-[0.9] font-[140] text-bone [text-shadow:0_1px_24px_rgb(0_0_0/0.35)]">
                       {s.names.map((n, k) => (
                         <span key={n} className="block">
-                          {k > 0 && <span className="mr-[0.18em] align-middle text-[0.45em] text-haldi">·</span>}
+                          {k > 0 && (
+                            <span aria-hidden className="mr-[0.18em] align-middle text-[0.45em] text-haldi">
+                              ·
+                            </span>
+                          )}
+                          {k > 0 && <span className="sr-only">and </span>}
                           {n}
                         </span>
                       ))}
@@ -134,6 +128,7 @@ export function SelectedStories() {
                   <p className="caption mt-4 text-smoke">
                     {s.event}
                     {s.place ? ` · ${s.place}` : ""} · {s.date}
+                    <span className="sr-only"> (opens Instagram in a new tab)</span>
                   </p>
                 </a>
               </li>

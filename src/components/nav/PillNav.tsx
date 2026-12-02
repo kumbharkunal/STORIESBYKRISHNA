@@ -190,6 +190,7 @@ export function PillNav() {
       <header>
         <div
           ref={pill}
+          onFocus={() => setHidden(false)}
           className={clsx(
             open ? "z-[75]" : "z-(--z-nav)",
             "fixed left-1/2 flex h-[54px] w-[min(720px,calc(100vw-24px))] -translate-x-1/2 items-center justify-between rounded-full pr-1.5 pl-5",

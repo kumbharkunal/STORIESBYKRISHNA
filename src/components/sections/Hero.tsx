@@ -79,7 +79,8 @@ export function Hero() {
             removeMove = () => window.removeEventListener("pointermove", move);
           }
 
-          // Mobile: slow crossfade between three frames, paused offscreen.
+          // Mobile: every 5 s the next print wipes up over the last (no double exposure),
+          // cycling back to the developed hero frame; paused offscreen.
           let stopCycle: (() => void) | undefined;
           if (touch) {
             const slides = gsap.utils.toArray<HTMLElement>(el.querySelectorAll("[data-slide]"));
@@ -87,7 +88,23 @@ export function Hero() {
             let call: gsap.core.Tween | undefined;
             const step = () => {
               const next = (i + 1) % (slides.length + 1); // 0 = the developed hero frame
-              slides.forEach((s, k) => gsap.to(s, { autoAlpha: k + 1 === next ? 1 : 0, duration: 1.2, ease: "inOutQuart" }));
+              if (next === 0) {
+                // Wipe the top print away to uncover the hero frame underneath.
+                const top = slides[slides.length - 1];
+                gsap.to(top, {
+                  clipPath: "inset(0% 0% 100% 0%)",
+                  duration: 1.2,
+                  ease: "inOutQuart",
+                  onComplete: () => slides.forEach((s) => gsap.set(s, { autoAlpha: 0, clipPath: "inset(0% 0% 0% 0%)" })),
+                });
+              } else {
+                const incoming = slides[next - 1];
+                gsap.fromTo(
+                  incoming,
+                  { autoAlpha: 1, clipPath: "inset(100% 0% 0% 0%)" },
+                  { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, ease: "inOutQuart" },
+                );
+              }
               i = next;
               call = gsap.delayedCall(5, step);
             };
@@ -157,7 +174,7 @@ export function Hero() {
 
           {/* centre print: the LCP image, shared by both breakpoints */}
           <div
-            className="relative z-20 mx-auto w-full lg:absolute lg:top-1/2 lg:left-1/2 lg:w-[min(34vw,520px)] lg:-translate-x-1/2 lg:-translate-y-[46%]"
+            className="relative z-20 mx-auto w-full max-w-[calc(74svh*0.8)] lg:absolute lg:top-1/2 lg:left-1/2 lg:w-[min(34vw,520px)] lg:max-w-none lg:-translate-x-1/2 lg:-translate-y-[46%]"
           >
             <div data-depth="1">
               <div data-scroll className="relative">
@@ -224,7 +241,7 @@ export function Hero() {
           <p
             data-fade
             aria-hidden
-            className="pointer-events-none relative z-30 mt-2 px-4 font-display-italic text-[1.05rem] text-bone/85 italic lg:absolute lg:top-[calc(52%+min(8vw,130px))] lg:left-[calc(50%+min(17vw,260px)+1.25rem)] lg:mt-0 lg:px-0 lg:text-[1.35rem]"
+            className="pointer-events-none relative z-30 mt-3 px-1 font-display-italic text-[1.05rem] text-bone/85 italic lg:absolute lg:top-[calc(52%+min(8vw,130px))] lg:left-[calc(50%+min(17vw,260px)+1.25rem)] lg:mt-0 lg:px-0 lg:text-[1.35rem]"
           >
             {copy.hero.byline}
           </p>
