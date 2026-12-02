@@ -1,0 +1,207 @@
+---
+# gstack: design-md-format=spec
+name: Stories By Krishna Ghodmare — Darkroom to Daylight
+description: Demo homepage for a wedding photography and film studio in Vidarbha, Maharashtra. Opens like a wedding film's title card, then reads like a storybook in five chapters.
+colors:
+  ink: "#0B0908"
+  ink-2: "#15110F"
+  bone: "#F2EBE0"
+  sindoor: "#A3201C"
+  sindoor-soft: "#D9534A"
+  haldi: "#C9A15A"
+  smoke: "#9A9187"
+  umber: "#6B6158"
+  line: "rgba(242,235,224,0.12)"
+typography:
+  display: "Zodiak Variable (ITF), weights 130–300"
+  text: "Satoshi Variable (ITF), 400–500"
+  marathi: "Tiro Devanagari Marathi 400 (OFL), no synthetic bold"
+rounded:
+  photo: 0
+  input: 14px
+  sheet: 28px
+  pill: 999px
+spacing:
+  base: 4px
+  gutter: "clamp(1rem, 3vw, 2.5rem)"
+  section: "clamp(5rem, 12vw, 12rem)"
+components: [PillNav, MobileMenu, Preloader, DevelopImage, ChapterHeading, Button, SocialLink, Lightbox, CursorFollower, Magnetic]
+---
+
+# DESIGN.md
+
+## Overview
+
+**The one thing to remember:** the studio's own photographs, developed in front of you.
+
+The site borrows two things from the client. Their logo is already a title card (white serif caps on black), and their best frames are low-key bridal portraits in deep reds. So the page opens like a wedding film. A sindoor antarpat with the wordmark on it is lowered (the first look at a Marathi wedding), and the hero photograph develops behind it from red-safelight negative to colour. After that the page reads like a book in five chapters, numbered in Devanagari in the order they appear.
+
+| Section | Job |
+|---|---|
+| Preloader | First visit only. Title card, then the antarpat drops (≤ 1.4 s, tied to fonts and the hero image) |
+| Hero | Three prints and the "Stories" masthead, in the studio's own overlay style; book a date |
+| १ The Promise | One paragraph on what the studio does; words brighten as you read |
+| २ Stories | Eight couples from their posts, names set over the photo, each linking to the post |
+| ३ What we capture | Eight services; a print follows the cursor (desktop), accordion (phones) |
+| ४ Films | Five reels as muted loops; each opens the reel on Instagram |
+| Behind the lens | Verified facts about Krishna on a bone "print" section |
+| How it works | Four stacked steps, no prices or durations |
+| Gallery | Two moving rows of frames, a lightbox, a pause button |
+| Instagram | The eight newest studio-authored posts |
+| ५ Your story | Inquiry form that opens WhatsApp; direct contacts |
+| Footer | Their line, the giant wordmark, links |
+
+## Colors
+
+| Token | Hex | Role |
+|---|---|---|
+| ink | #0B0908 | base background |
+| ink-2 | #15110F | raised surfaces, fields, cards |
+| bone | #F2EBE0 | text on dark; "print paper" sections |
+| sindoor | #A3201C | accent fills, CTA fills, safelight; accent text on bone only |
+| sindoor-soft | #D9534A | small accent text on ink (links, errors) |
+| haldi | #C9A15A | Devanagari numerals, hairlines, focus ring on ink |
+| smoke | #9A9187 | secondary text on ink |
+| umber | #6B6158 | secondary text on bone |
+
+**Contrast (WCAG 2.x relative luminance):**
+
+| Pair | Ratio | Use |
+|---|---|---|
+| bone on ink / ink-2 | 16.8 / 15.9 | body |
+| smoke on ink / ink-2 | 6.4 / 6.1 | secondary |
+| haldi on ink | 8.3 | numerals, small caps |
+| sindoor-soft on ink / ink-2 | 5.0 / 4.7 | small accent text |
+| ink on bone | 16.8 | body on paper |
+| umber on bone | 5.1 | secondary on paper |
+| sindoor ↔ bone | 6.4 | CTA label, accent on paper |
+| sindoor on ink | 2.6 | **never text** |
+| smoke on bone | 2.6 | **never** |
+| haldi on bone | 2.0 | **never text**; focus ring on paper is sindoor |
+
+**Why these colours:**
+- **Ink and bone** are the darkroom and the print paper.
+- **Sindoor** is the safelight and the red of the bridal frames.
+- **Haldi** is the zari thread.
+
+None of them comes from a mood board; each maps to the concept or the client's own pictures.
+
+## Typography
+
+| Role | Face | Size | Notes |
+|---|---|---|---|
+| Masthead | Zodiak 130–160 | `clamp(4.5rem,16vw,18rem)` | line-height 0.82, tracking −0.02/−0.03em |
+| Names over photos | Zodiak 140 | 16 container units of the card | stacked, haldi dot between |
+| H1 / H2 | Zodiak 220–300 | `clamp(2.5rem,6vw,6rem)` / `clamp(2rem,4vw,4rem)` | |
+| Lead | Satoshi 400 | `clamp(1.125rem,1.6vw,1.5rem)` | 1.45 line-height |
+| Body | Satoshi 400 | 16 → 17 px | 1.55 line-height, ≤ 65ch |
+| Caption | Satoshi 500 | 12 px | uppercase, 0.12em tracking |
+| Marathi | Tiro Devanagari Marathi | contextual | `lang="mr"`, `font-synthesis: none` |
+
+**Why Zodiak and Satoshi:**
+- **Zodiak** at 150–300 was set beside the studio's own "PRIYA" overlay and was the closest match: light strokes, sharp serifs.
+- **Bodoni Moda** matched only the heavier overlays, and Gambetta had less contrast.
+- **Both families are by the Indian Type Foundry.**
+
+**Files:** 4 font files, with only the display face preloaded. The Fontshare files are fetched at build time and kept out of git (ITF FFL 2.0).
+
+## Layout
+
+- **Grid:** 12 columns from 1024 px, 4 below; gutters `clamp(1rem,3vw,2.5rem)`; content max 1440 px; sections padded `clamp(5rem,12vw,12rem)`.
+- **Image width:** each photograph renders at ≤ ~560 CSS px on desktop, because Instagram masters are 1080–1440 px wide (a few are larger).
+- **Scroll stages:** the hero is 100svh. The stories track is pinned for one viewport and scrubs sideways. Process panels stack with CSS sticky.
+
+## Elevation & Depth
+
+No drop shadows on content. Depth comes from ink ↔ bone scene changes, the photographs themselves, a static grain tile (4–6%, overlay blend on desktop only) and a soft vignette. One glass layer exists: the nav pill, or the menu sheet while it's open, never both.
+
+## Shapes
+
+- **Photographs:** square-cornered, like prints and like their logo tile.
+- **Pills:** nav, buttons and social buttons are pills.
+- **Other radii:** the menu sheet is 28 px, fields are 14 px.
+- **Images in text:** the manifesto's image pill is the one rounded photograph.
+
+## Components
+
+- **PillNav:**
+  - Glass pill with links and an active indicator (Motion `layoutId`).
+  - Hides on scroll down and returns on scroll up.
+  - On phones, the menu button morphs into a cross and the sheet grows out of the pill (clip-path).
+- **Preloader:** the sindoor antarpat with a zari border and the wordmark, lowered to reveal the hero.
+- **DevelopImage:** the colour photo is always painted. A safelight copy sits on top, and the OGL shader (lazy) or a CSS crossfade develops it.
+- **ChapterHeading:** a Devanagari numeral inline with the heading. There is never a kicker label above a heading.
+- **Button:** sindoor fill. On hover a darker "print" rises from the bottom, transform only.
+- **SocialLink:** the original thesvg logo as an `<img>` in a 44 px glass button.
+- **Lightbox:** native `<dialog>` with a focus trap, Esc, arrows and swipe.
+
+## Do's and Don'ts
+
+**Do:**
+- Use only studio-authored or studio-credited photographs.
+- Say what is verified.
+- Keep TODO(client) items out of the UI.
+- Quote their own lines verbatim.
+- Keep a pause control for anything that moves on its own.
+
+**Don't:**
+- Invent counts, years, prices, reviews or awards.
+- Show AI images of people, or present AI images as the studio's work.
+- Recolour brand logos.
+- Use em dashes in visible copy.
+- Put a kicker above a heading.
+- Animate layout properties.
+- Run a second scroll or rAF loop outside the GSAP ticker.
+
+## Motion
+
+- **Engines:**
+  - GSAP (core, ScrollTrigger, SplitText, CustomEase) owns every timeline and every scroll-linked effect.
+  - Lenis (root mode, `autoRaf:false`) is driven by `gsap.ticker`.
+  - Motion is lazy (`LazyMotion` + async `domMax`) and only drives the nav indicator and the menu icon.
+  - OGL is a lazy chunk for the develop shader.
+  - CSS handles hovers ≤ 180 ms.
+- **Easing:**
+  - out-expo `0.16,1,0.3,1`: reveals, hero, nav
+  - out-quint `0.22,1,0.36,1`: UI and hover prints
+  - in-out-quart `0.76,0,0.24,1`: preloader exit, crossfades
+  - drawer `0.32,0.72,0,1`: menu sheet
+  - `none`: scrub and marquee
+- **Durations:** micro 0.2–0.35 s; UI 0.45–0.6 s; reveals 0.9–1.2 s; hero 1.4–1.8 s. Exits run 1.5× faster.
+- **Staggers:** chars 0.03, items 0.06, cards 0.12, distributed with `power2.out` so the gaps shrink.
+
+**Desktop and mobile, piece by piece:**
+
+| Piece | Desktop (≥ 1024 px, motion OK) | Touch (< 1024 px, motion OK) | Reduced motion |
+|---|---|---|---|
+| Preloader | antarpat drops ≤ 1.4 s | same | none |
+| Hero | develop 1.6 s; "Stories" chars rise; side prints clip in; mouse parallax ≤ 12 px; scroll parallax | develop on frame 1; 5 s crossfade of 3 frames, paused offscreen; scroll parallax | colour photo, everything visible |
+| Manifesto | words 0.15 → 1 opacity, scrubbed | same | full opacity |
+| Stories | pinned track, scrub 1, inner parallax | pinned track, scrub 0.6, 80vw cards | native snap row |
+| Services | follow print (quickTo 0.6 s), wipe by direction, tilt ≤ 6°, rows dim | accordion `0fr → 1fr` | accordion, no transition theatre |
+| Films | loops play ≥ 50% in view, hover 1.02, "Play" cursor | loops in view, snap row | posters only |
+| Behind the lens | clip-path reveal + inner scale 1.15 → 1 | same | static |
+| Process | sticky stack, covered card → 0.94 + dim | same | stacked, static |
+| Gallery | two rows on the ticker, skew ±8° from Lenis velocity, pause button | 26vh rows, skew ±4° | static grid |
+| Cursor and magnetic | fine pointer only | none | none |
+| Menu | n/a | clip-path sheet 0.6 s, links stagger 0.05 s, close at 1.5× | instant open |
+
+## Responsive Behavior
+
+- **Breakpoints:** menu below 768 px; three-print hero from 1024 px.
+- **Sizing:** `100svh` hero; card widths also capped by viewport height so they fit short screens.
+- **Touch:** 44 px tap targets; 16 px inputs; safe-area insets on the pill and the footer.
+- **Width:** no horizontal overflow from 320 px.
+
+## Decisions Log (brand waivers for detectors and skills)
+
+| Rule that fires | Waiver and reason |
+|---|---|
+| impeccable / gstack: display capped at 6rem | The masthead and names are their signature overlay style (magazine-cover names over photos) |
+| impeccable `cream-palette`, frontend-design "cream + serif + warm accent" | Bone is the print paper of the darkroom concept; it appears in two sections, not as the page ground |
+| impeccable `italic-serif-display` | One italic only: "by Krishna Ghodmare" |
+| impeccable `marquee` | The gallery wall is a brief requirement; it pauses on hover, offscreen and by button, and is static under reduced motion |
+| `numbered-section-labels` | Devanagari numerals count the five chapters in page order |
+| scroll-craft / genjutsu: scroll cue | Not used |
+
+More decisions, with dates: see DECISIONS.md.

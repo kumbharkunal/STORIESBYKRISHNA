@@ -34,15 +34,40 @@ Each entry: the decision, then why. Newest phase last. Progress is tracked at th
 - Next 16: `priority` on next/image is deprecated. The hero LCP image uses `fetchPriority="high"` with `loading="eager"`, as the bundled docs recommend. `images.qualities` is required (default `[75]`).
 - The bundled docs say nothing about "First Load JS" in `next build`. First-load JS is measured with `scripts/measure-js.mjs` and Lighthouse instead.
 
+## Phase 3 (assets)
+
+- **Instagram frames:** 42 frames from 23 studio-authored or studio-credited posts, downloaded with curl straight after reading each signed URL in Chrome. No cookies were sent. Instagram served originals of up to 3277×4096 for some posts; the pipeline caps masters at 2000 px.
+- **Baked-in borders cropped:** the Sakshi & Rushikesh set has a white frame (10 px, and 22 px on the 1440 px frame), and the Aishwarya frame has a red border plus a caption, removed with insets in `assets-src/manifest.json`.
+- **Films are 16:9, not 9:16.** All five usable reels are landscape. Two were posted sideways (landscape footage turned 90° inside a portrait frame) and are rotated upright. Cropping 16:9 to 9:16 would throw away two thirds of each frame.
+- **Films link to the full reel on Instagram** instead of opening an 8 s clip in a lightbox. Loops are muted H.264, 8 s, 368 KB–1.5 MB (budget 2.5 MB), cut with ffmpeg-static; yt-dlp worked without cookies. The low-res "Mayuri wedding highlights" reel (638×360) was dropped.
+- **Wordmark:** Tinos via opentype.js. opentype.js 2.x returns y-up glyph paths, so they are mirrored around the baseline. Tuned to the logo measured in-page at 1080 px: text 69.3% of the tile, baselines 1.39 cap heights apart, tracking −0.022em, block 2.4% below centre.
+- **AI images:** six images made in ChatGPT, all without people, one new chat each. One extra generation was spent when a misplaced click sent the camera prompt into a second chat. Behind the lens shows the AI still life with a visible "AI-generated still life" caption, so it is never presented as the studio's work.
+
+## Phase 4 (design system)
+
+- **DESIGN.md** is written in the Stitch spec format (gstack marker, front matter, Decisions Log, the desktop/touch/reduced-motion table).
+- **Tokens** live in `globals.css` under `@theme inline`; z-index and grain are CSS variables.
+
+## Phase 5–6 (sections and motion, first pass)
+
+- **Lenis is wired through `useLenis()`.** The first version read the instance from a ref before ReactLenis had created it, so wheel scrolling was captured and never animated.
+- **`usePrefersReducedMotion` uses `useSyncExternalStore`.** The React compiler lint forbids setState in effects. The server snapshot is "reduce", so nothing loops before hydration.
+- **Services:** on desktop each row is a WhatsApp link (keyboard users get a real action); the accordion button exists only below 1024 px.
+- **Process:** panels stack with CSS sticky, which keeps the page at two ScrollTrigger pins. The covered card dims through an ink overlay, because dimming the card's own opacity showed the panel beneath.
+- **Cursor follower:** animates transform and opacity only (the first version animated width and height).
+- **Petal overlay:** in the inquiry section it fades in from the right edge at 40%, so it never sits busy behind the contact buttons.
+- **No kickers:** the "Behind the lens" label above the heading was removed; the heading is Krishna's name.
+- **Story names:** sized in container-query units (`16cqi`) and stacked with a haldi dot. Card widths are also capped by viewport height so cards fit short screens.
+
 ## Progress
 
 - [x] Phase 0: discovery and plan (approved)
 - [x] Phase 1: tooling
 - [x] Phase 2: scaffold
-- [ ] Phase 3: assets
-- [ ] Phase 4: design system
-- [ ] Phase 5: sections
-- [ ] Phase 6: motion
+- [x] Phase 3: assets
+- [x] Phase 4: design system
+- [~] Phase 5: sections (all built; polishing in Phases 7–9)
+- [~] Phase 6: motion (built; review pass pending)
 - [ ] Phase 7: mobile pass
 - [ ] Phase 8: performance
 - [ ] Phase 9: QA
