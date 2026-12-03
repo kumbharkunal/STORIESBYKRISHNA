@@ -11,8 +11,8 @@ import { SocialLink } from "@/components/brand/SocialLink";
  */
 export const MobileMenu = forwardRef<
   HTMLDivElement,
-  { id: string; active: string | null; onNavigate: (href: string) => void; onBackdrop: () => void }
->(function MobileMenu({ id, active, onNavigate, onBackdrop }, ref) {
+  { id: string; active: string | null; armed: boolean; onNavigate: (href: string) => void; onBackdrop: () => void }
+>(function MobileMenu({ id, active, armed, onNavigate, onBackdrop }, ref) {
   return (
     <div
       ref={ref}
@@ -63,12 +63,11 @@ export const MobileMenu = forwardRef<
         >
           Book a date
         </a>
+        {/* Logos load on first open: the closed sheet is invisible but still in the viewport. */}
         <div className="flex gap-2">
-          {socials
-            .filter((s) => s.enabled)
-            .map((s) => (
-              <SocialLink key={s.name} social={s} />
-            ))}
+          {armed
+            ? socials.filter((s) => s.enabled).map((s) => <SocialLink key={s.name} social={s} />)
+            : null}
         </div>
       </div>
     </div>

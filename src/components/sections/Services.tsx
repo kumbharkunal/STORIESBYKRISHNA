@@ -4,8 +4,8 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import clsx from "clsx";
 import { ArrowUpRight, Plus } from "@phosphor-icons/react";
-import { gsap, MQ, useGSAP } from "@/lib/gsap";
-import { images } from "@/content/images.generated";
+import { useMotion } from "@/lib/motion";
+import type { ImageMap, SiteImage } from "@/content/image-map";
 import { services } from "@/content/services";
 import { chapters, copy, whatsappLink } from "@/content/site";
 import { ChapterHeading } from "@/components/ui/ChapterHeading";
@@ -16,12 +16,14 @@ import { ChapterHeading } from "@/components/ui/ChapterHeading";
  * photo in the direction you move; the hovered row shifts, the others dim.
  * Touch: an accordion (grid-template-rows 0fr -> 1fr) with a photo and a WhatsApp ask.
  */
-export function Services() {
+export function Services({ img }: { img: ImageMap }) {
+  const images = img as Record<string, SiteImage>;
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<number | null>(null);
 
-  useGSAP(
-    (_, contextSafe) => {
+  useMotion(root, ({ gsap, MQ }) => {
+    const contextSafe = <T,>(fn: T) => fn;
+    {
       const mm = gsap.matchMedia();
       mm.add(`${MQ.desktop} and ${MQ.fine}`, () => {
         const section = root.current!;
@@ -87,9 +89,8 @@ export function Services() {
           enters.forEach((off) => off());
         };
       });
-    },
-    { scope: root },
-  );
+    }
+  });
 
   return (
     <section ref={root} id="services" aria-labelledby="services-title" className="relative overflow-clip px-gutter py-section">
@@ -160,8 +161,7 @@ export function Services() {
                             alt={img.alt}
                             fill
                             sizes="calc(100vw - 2rem)"
-                            placeholder="blur"
-                            blurDataURL={img.blurDataURL}
+                            style={{ backgroundColor: img.tone }}
                             className="object-cover object-[50%_35%]"
                           />
                         </div>

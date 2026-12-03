@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "@phosphor-icons/react";
-import { images } from "@/content/images.generated";
+import type { ImageMap, SiteImage } from "@/content/image-map";
 import { films } from "@/content/services";
 import { chapters, copy } from "@/content/site";
 import { ChapterHeading } from "@/components/ui/ChapterHeading";
@@ -14,7 +14,8 @@ import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
  * Muted loops play only while at least half in view; a visible toggle pauses them all
  * (WCAG 2.2.2). Under reduced motion only posters show. Each card opens the reel.
  */
-export function Films() {
+export function Films({ img }: { img: ImageMap }) {
+  const images = img as Record<string, SiteImage>;
   const root = useRef<HTMLElement>(null);
   const [paused, setPaused] = useState(false);
   const reduce = usePrefersReducedMotion();
@@ -75,8 +76,7 @@ export function Films() {
                     alt={poster.alt}
                     fill
                     sizes="(min-width: 1024px) min(44vw, 640px), 82vw"
-                    placeholder="blur"
-                    blurDataURL={poster.blurDataURL}
+                    style={{ backgroundColor: poster.tone }}
                     className="object-cover"
                   />
                   {!reduce && (

@@ -8,6 +8,9 @@ async function open(page: Page, opts: { reduce?: boolean } = {}) {
   await page.addInitScript(() => sessionStorage.setItem("sbk-seen", "1"));
   if (opts.reduce) await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/", { waitUntil: "networkidle" });
+  // GSAP loads at the first sign of a person; move the pointer like one, then wait for it.
+  await page.mouse.move(8, 8);
+  await page.waitForFunction(() => document.documentElement.classList.contains("motion-ready"));
   await page.waitForTimeout(600);
 }
 
@@ -20,6 +23,16 @@ test("loads without console errors", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   await page.waitForTimeout(2500); // let the preloader finish
   expect(errors).toEqual([]);
+});
+
+test("GSAP waits for a person; decorative fonts wait for the first paint", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.waitForTimeout(1500);
+  const html = page.locator("html");
+  await expect(html).not.toHaveClass(/motion-ready/);
+  await expect(html).toHaveClass(/fonts-late/);
+  await page.mouse.move(20, 20);
+  await expect(html).toHaveClass(/motion-ready/, { timeout: 5000 });
 });
 
 test("first visit shows the preloader, which can be skipped", async ({ page }) => {

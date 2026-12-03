@@ -125,11 +125,11 @@ No drop shadows on content. Depth comes from ink ↔ bone scene changes, the pho
 ## Components
 
 - **PillNav:**
-  - Glass pill with links and an active indicator (Motion `layoutId`).
-  - Hides on scroll down and returns on scroll up.
-  - On phones, the menu button morphs into a cross and the sheet grows out of the pill (clip-path).
-- **Preloader:** the sindoor antarpat with a zari border and the wordmark, lowered to reveal the hero.
-- **DevelopImage:** the colour photo is always painted. A safelight copy sits on top, and the OGL shader (lazy) or a CSS crossfade develops it.
+  - Glass pill with links and an active indicator: one highlight layer windowed with clip-path, measured in `useLayoutEffect`.
+  - Hides on scroll down and returns on scroll up; focusing anything inside it brings it back.
+  - On phones, the menu button morphs into a cross (CSS) and the sheet grows out of the pill (clip-path, GSAP).
+- **Preloader:** the sindoor antarpat with a zari border and the wordmark, lowered to reveal the hero. Pure CSS: it plays before any JavaScript runs.
+- **DevelopImage:** the colour photo is always painted. A safelight copy sits on top, and a CSS fade develops it. On capable desktops the OGL shader (lazy) takes over if it is ready before the fade starts.
 - **ChapterHeading:** a Devanagari numeral inline with the heading. There is never a kicker label above a heading.
 - **Button:** sindoor fill. On hover a darker "print" rises from the bottom, transform only.
 - **SocialLink:** the original thesvg logo as an `<img>` in a 44 px glass button.
@@ -156,11 +156,10 @@ No drop shadows on content. Depth comes from ink ↔ bone scene changes, the pho
 ## Motion
 
 - **Engines:**
-  - GSAP (core, ScrollTrigger, SplitText, CustomEase) owns every timeline and every scroll-linked effect.
-  - Lenis (root mode, `autoRaf:false`) is driven by `gsap.ticker`.
-  - Motion is lazy (`LazyMotion` + async `domMax`) and only drives the nav indicator and the menu icon.
-  - OGL is a lazy chunk for the develop shader.
-  - CSS handles hovers ≤ 180 ms.
+  - **CSS** plays the whole intro from the first paint: cloth, counter, title characters, side prints, fades and the develop. Every delay is keyed to `--intro`: 1.55 s on a first visit, 0.15 s on return visits or after a skip. CSS also handles hovers ≤ 180 ms, press states, the menu icon and the nav indicator.
+  - **GSAP** (core, ScrollTrigger, SplitText, CustomEase) owns every scroll-linked effect, the menu sheet, the marquee and the phone print cycle. It loads on the first sign of a person (pointer, touch, wheel, key or scroll) or 6 s after load once idle. `html.motion-ready` marks the moment, and components wait on `whenMotion()` (`src/lib/motion.ts`).
+  - **Lenis** (`autoRaf:false`) loads with GSAP and is driven by `gsap.ticker`.
+  - **OGL** is a lazy chunk for the develop shader, on capable desktops only (≥ 1024 px, fine pointer, ≥ 4 cores, no Save-Data).
 - **Easing:**
   - out-expo `0.16,1,0.3,1`: reveals, hero, nav
   - out-quint `0.22,1,0.36,1`: UI and hover prints
@@ -174,8 +173,8 @@ No drop shadows on content. Depth comes from ink ↔ bone scene changes, the pho
 
 | Piece | Desktop (≥ 1024 px, motion OK) | Touch (< 1024 px, motion OK) | Reduced motion |
 |---|---|---|---|
-| Preloader | antarpat drops ≤ 1.4 s | same | none |
-| Hero | develop 1.6 s; "Stories" chars rise; side prints clip in; mouse parallax ≤ 12 px; scroll parallax | develop on frame 1; 5 s crossfade of 3 frames, paused offscreen; scroll parallax | colour photo, everything visible |
+| Preloader | antarpat drops at 1.15 s (0.8 s); first visit only | same | none |
+| Hero | develop 1.6 s; "Stories" chars rise; side prints clip in; mouse parallax ≤ 12 px; scroll parallax | develop on frame 1; every 5 s the next print wipes up over the last (clip-path, 1.2 s), paused offscreen; scroll parallax | colour photo, everything visible |
 | Manifesto | words 0.15 → 1 opacity, scrubbed | same | full opacity |
 | Stories | pinned track, scrub 1, inner parallax | pinned track, scrub 0.6, 80vw cards | native snap row |
 | Services | follow print (quickTo 0.6 s), wipe by direction, tilt ≤ 6°, rows dim | accordion `0fr → 1fr` | accordion, no transition theatre |
@@ -185,6 +184,17 @@ No drop shadows on content. Depth comes from ink ↔ bone scene changes, the pho
 | Gallery | two rows on the ticker, skew ±8° from Lenis velocity, pause button | 26vh rows, skew ±4° | static grid |
 | Cursor and magnetic | fine pointer only | none | none |
 | Menu | n/a | clip-path sheet 0.6 s, links stagger 0.05 s, close at 1.5× | instant open |
+
+## Loading
+
+What reaches the screen first, and what waits:
+
+- **First paint:** server HTML, the stylesheet, Zodiak upright and Satoshi. The hero print is the LCP image (`fetchPriority="high"`).
+- **Photos:** each one paints a flat tone (its mean colour × 0.75, from the image pipeline) until it loads. No blur placeholders.
+- **After the first contentful frame** (`html.fonts-late`): Tiro Devanagari Marathi and Zodiak italic. Until then the Marathi lines and the byline use metric-matched stand-ins, hidden by the preloader on first visits.
+- **Below the fold:** sections use `content-visibility: auto` with measured `contain-intrinsic-size` until motion is ready, then render normally so ScrollTrigger measures the real layout.
+- **On interaction:** GSAP, Lenis, the cursor ring (fine-pointer desktops), the phone cycle's extra prints and the menu's logos.
+- **Budget:** first-load JS ≤ 180 KB gzip, measured with `node scripts/measure-js.mjs` (JS referenced by the HTML, plus anything fetched by load + 2 s).
 
 ## Responsive Behavior
 

@@ -59,6 +59,62 @@ Each entry: the decision, then why. Newest phase last. Progress is tracked at th
 - **No kickers:** the "Behind the lens" label above the heading was removed; the heading is Krishna's name.
 - **Story names:** sized in container-query units (`16cqi`) and stacked with a haldi dot. Card widths are also capped by viewport height so cards fit short screens.
 
+## Phase 7 (mobile pass)
+
+- **Phone hero:** the centre print is capped at `74svh × 0.8` wide, so the masthead and CTAs fit on short and landscape screens.
+- **Phone print cycle:** it was a crossfade, which looked like a double exposure. It is now a clip-path wipe: each print wipes up over the last.
+- **Link names:** links no longer carry an `aria-label` that differs from their visible text (axe label-content-name-mismatch, 21 nodes). Extra context is `sr-only` text inside the link.
+- **Keyboard:** focusing anything in the pill brings it back if it was hidden on scroll.
+- **iOS select:** `appearance: none` plus a drawn caret, and 16 px inputs so iOS never zooms.
+- **Tests:** a Playwright suite (desktop Chrome, Pixel 7, iPhone 14 WebKit) covers overflow at 320–1440 px, menu ×20, anchors, the WhatsApp URL and axe.
+
+## Phase 8 (performance)
+
+Measured on the production build with Lighthouse 13.6 (mobile, simulated throttling) before and after each change.
+
+**Baseline:** perf 73, LCP 5.0 s, TBT 350 ms, first-load JS 291.9 KB gzip.
+
+**Changes:**
+- **Motion (the library) removed.**
+  - The nav indicator is a CSS clip-path measured in `useLayoutEffect`.
+  - The menu icon and press states are CSS.
+- **The intro is CSS** and plays without JavaScript: preloader cloth, counter (`@property`), hero characters, side prints, fades and the develop crossfade.
+  - Everything is keyed to `--intro`: 1.55 s on a first visit, 0.15 s on return visits or after a skip.
+- **GSAP and Lenis load on the first sign of a person** (pointer, touch, wheel, key or scroll), or 6 s after load once idle (`src/lib/motion.ts`).
+  - The first version imported GSAP on mount, which defeated the schedule.
+  - `html.motion-ready` marks the moment.
+- **Below-the-fold sections use `content-visibility: auto`** until motion is ready, with measured heights as `contain-intrinsic-size`.
+  - In a trace, first-frame style and layout fell from 83 ms to 17 ms.
+  - The deferral lifts before any ScrollTrigger measures, so pins see the real layout.
+- **Blur placeholders replaced by a flat tone per photo** (mean colour × 0.75, from the pipeline).
+  - Each blur was an SVG document with a Gaussian filter, and about 65 of them were parsed before the first frame.
+- **Images are passed from the server page**, each section getting only its own. The generated map never enters the bundle.
+- **The WebGL develop runs only on capable desktops:** at least 1024 px wide, fine pointer, at least 4 cores, no Save-Data. It also has to be ready before the CSS develop starts. Phones always use the CSS develop.
+- **Trimmed srcsets:** `deviceSizes` 384–1920 (masters are at most 2000 px), `imageSizes` 64/128/256.
+- **The two decorative faces load after the first contentful frame** (`html.fonts-late`, layout.tsx).
+  - These are Tiro Devanagari Marathi and Zodiak italic; on first visits the preloader hides the text that uses them.
+  - Until then they use metric-matched stand-ins, and return visits apply them at once.
+- **Loaded only when needed:**
+  - The cursor chunk loads only on fine-pointer desktops, after motion.
+  - The phone cycle's extra prints load once the cycle can run.
+  - The menu's logos load on first open, because the closed sheet is invisible but in the viewport.
+- **Tried and reverted: `experimental.inlineCss`.** Next 16 puts the stylesheet into the RSC payload twice, so the document grew from 43 KB to 68 KB gzip.
+
+**Result (local, 3 runs):**
+
+| Run | Perf | LCP | TBT | CLS | FCP | SI |
+|---|---|---|---|---|---|---|
+| Mobile | 91, 91, 91 | 3.3–3.4 s | 60–80 ms | 0 | 1.1 s | 3.3–3.5 s |
+| Desktop | 96 | 0.9 s | — | — | — | — |
+
+- First-load JS is 176.3 KB gzip (budget 180).
+- Nothing lazy loads before an interaction.
+
+**Known gap: simulated LCP is over the 2.5 s budget.** Observed LCP is about 0.66 s. The 3.3–3.4 s figure comes from how Lighthouse's simulator works:
+- It counts every script that ran and every font that finished before the observed LCP.
+- In headless Chrome on this machine, the first frame reaches the screen about 650 ms after it is painted (software GPU raster).
+- So React DOM and the Next runtime (115 KB) are always inside the estimate, and no app-level change removes them.
+
 ## Progress
 
 - [x] Phase 0: discovery and plan (approved)
@@ -66,9 +122,9 @@ Each entry: the decision, then why. Newest phase last. Progress is tracked at th
 - [x] Phase 2: scaffold
 - [x] Phase 3: assets
 - [x] Phase 4: design system
-- [~] Phase 5: sections (all built; polishing in Phases 7–9)
-- [~] Phase 6: motion (built; review pass pending)
-- [ ] Phase 7: mobile pass
-- [ ] Phase 8: performance
+- [x] Phase 5: sections
+- [~] Phase 6: motion (built; review pass in Phase 9)
+- [x] Phase 7: mobile pass
+- [x] Phase 8: performance
 - [ ] Phase 9: QA
 - [ ] Phase 10: ship

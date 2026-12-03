@@ -13,6 +13,15 @@ import { Inquiry } from "@/components/sections/Inquiry";
 import { Footer } from "@/components/sections/Footer";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { ClientExtras } from "@/components/providers/ClientExtras";
+import { images, type ImageId } from "@/content/images.generated";
+import type { ImageMap } from "@/content/image-map";
+import { stories } from "@/content/stories";
+import { films, services } from "@/content/services";
+import { GALLERY_ROW_A, GALLERY_ROW_B } from "@/content/gallery";
+
+// Server-side: each client section gets only its own images (serialised into the HTML once),
+// so the full generated map never becomes part of the JavaScript bundle.
+const pick = (ids: ImageId[]): ImageMap => Object.fromEntries(ids.map((id) => [id, images[id]]));
 
 export default function Home() {
   return (
@@ -26,18 +35,18 @@ export default function Home() {
       <Preloader />
       <PillNav />
       <main>
-        <Hero />
-        <Manifesto />
-        <SelectedStories />
-        <Services />
-        <Films />
-        <BehindTheLens />
-        <Process />
-        <GalleryWall />
+        <Hero img={pick(["ig-01", "ig-02", "ig-03", "ig-04"])} />
+        <Manifesto img={pick(["ig-18", "ai-darkroom"])} />
+        <SelectedStories img={pick(stories.map((s) => s.image))} />
+        <Services img={pick(services.flatMap((s) => (s.image ? [s.image] : [])))} />
+        <Films img={pick(films.map((f) => f.poster))} />
+        <BehindTheLens img={pick(["ai-camera-still-life"])} />
+        <Process img={pick(["ai-ritual-flatlay"])} />
+        <GalleryWall img={pick([...GALLERY_ROW_A, ...GALLERY_ROW_B])} />
         <InstagramStrip />
-        <Inquiry />
+        <Inquiry img={pick(["ai-bokeh-lights", "ai-marigold-petals"])} />
       </main>
-      <Footer />
+      <Footer img={pick(["ai-paithani-silk"])} />
       <SmoothScroll />
       <ClientExtras />
     </>

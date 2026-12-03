@@ -42,8 +42,14 @@ void main() {
 
 export type DevelopGL = {
   setProgress: (p: number) => void;
+  /** Plays 0 → 1 with out-expo over `ms`. Returns a stop function. */
+  play: (ms: number, onDone: () => void) => () => void;
   dispose: () => void;
 };
+
+// The one deliberate exception to "one clock": this 1.6 s develop runs before GSAP is
+// loaded (GSAP is kept out of first-load JS), so it drives its own short-lived frames.
+const outExpo = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
 /** Returns null if WebGL is unavailable; the caller then uses the CSS crossfade. */
 export function createDevelop(canvas: HTMLCanvasElement, image: HTMLImageElement): DevelopGL | null {
@@ -80,11 +86,25 @@ export function createDevelop(canvas: HTMLCanvasElement, image: HTMLImageElement
   const render = () => renderer.render({ scene: mesh });
   render();
 
+  const setProgress = (p: number) => {
+    program.uniforms.uProgress.value = p;
+    program.uniforms.uSeed.value = (program.uniforms.uSeed.value + 0.37) % 10;
+    render();
+  };
+
   return {
-    setProgress(p) {
-      program.uniforms.uProgress.value = p;
-      program.uniforms.uSeed.value = (program.uniforms.uSeed.value + 0.37) % 10;
-      render();
+    setProgress,
+    play(ms, onDone) {
+      let raf = 0;
+      const t0 = performance.now();
+      const frame = (now: number) => {
+        const t = Math.min(1, (now - t0) / ms);
+        setProgress(outExpo(t));
+        if (t < 1) raf = requestAnimationFrame(frame);
+        else onDone();
+      };
+      raf = requestAnimationFrame(frame);
+      return () => cancelAnimationFrame(raf);
     },
     dispose() {
       gl.getExtension("WEBGL_lose_context")?.loseContext();

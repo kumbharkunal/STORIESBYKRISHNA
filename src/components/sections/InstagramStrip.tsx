@@ -48,8 +48,7 @@ export function InstagramStrip() {
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 25vw, 50vw"
-                    placeholder="blur"
-                    blurDataURL={img.blurDataURL}
+                    style={{ backgroundColor: img.tone }}
                     className="object-cover transition-transform duration-500 ease-(--ease-out-quint) group-hover:scale-[1.03]"
                   />
                   <span className="absolute inset-0 grid place-items-center bg-ink/45 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">

@@ -1,14 +1,13 @@
 "use client";
 
-// One place to register GSAP plugins and the easing tokens from DESIGN.md.
-// Flip is imported lazily by the lightbox chunk, not here.
+// Loaded lazily through src/lib/motion.ts. Registers plugins and the easing tokens once.
+// Flip is not used.
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { CustomEase } from "gsap/CustomEase";
-import { useGSAP } from "@gsap/react";
 
-gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, useGSAP);
+gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
 
 // Easing tokens (same curves as the CSS --ease-* variables).
 CustomEase.create("outExpo", "0.16,1,0.3,1");
@@ -34,7 +33,4 @@ export const MQ = {
   fine: "(hover: hover) and (pointer: fine)",
 } as const;
 
-export const DUR = { micro: 0.25, ui: 0.5, reveal: 1, hero: 1.6 } as const;
-export const STAGGER = { chars: 0.03, items: 0.06, cards: 0.12 } as const;
-
-export { gsap, ScrollTrigger, SplitText, useGSAP };
+export { gsap, ScrollTrigger, SplitText };

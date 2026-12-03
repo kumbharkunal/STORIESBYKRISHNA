@@ -2,19 +2,20 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { images } from "@/content/images.generated";
+import { useMotion } from "@/lib/motion";
+import type { ImageMap, SiteImage } from "@/content/image-map";
 import { stories } from "@/content/stories";
 import { chapters, copy } from "@/content/site";
 import { ChapterHeading } from "@/components/ui/ChapterHeading";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export function SelectedStories() {
+export function SelectedStories({ img }: { img: ImageMap }) {
+  const images = img as Record<string, SiteImage>;
   const root = useRef<HTMLElement>(null);
 
-  useGSAP(
-    () => {
+  useMotion(root, ({ gsap, MQ, ScrollTrigger }) => {
+    {
       const mm = gsap.matchMedia();
       mm.add({ desktop: MQ.desktop, touch: MQ.touch }, (ctx) => {
         const { desktop } = ctx.conditions as Record<string, boolean>;
@@ -62,9 +63,8 @@ export function SelectedStories() {
 
         return () => ScrollTrigger.refresh();
       });
-    },
-    { scope: root },
-  );
+    }
+  });
 
   return (
     <section
@@ -102,8 +102,7 @@ export function SelectedStories() {
                         alt={img.alt}
                         fill
                         sizes="(min-width: 1024px) min(38vw, 560px), 80vw"
-                        placeholder="blur"
-                        blurDataURL={img.blurDataURL}
+                        style={{ backgroundColor: img.tone }}
                         className="object-cover transition-transform duration-700 ease-(--ease-out-expo) group-hover:scale-[1.03]"
                       />
                     </div>

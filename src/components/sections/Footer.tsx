@@ -3,39 +3,35 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { ArrowUp } from "@phosphor-icons/react";
-import { useLenis } from "lenis/react";
-import { gsap, useGSAP } from "@/lib/gsap";
-import { images, type SiteImage } from "@/content/images.generated";
+import { useMotion } from "@/lib/motion";
+import { scrollToTarget } from "@/lib/scroll";
+import type { ImageMap, SiteImage } from "@/content/image-map";
 import { contact, copy, nav, socials } from "@/content/site";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { SocialLink } from "@/components/brand/SocialLink";
 
-export function Footer() {
+export function Footer({ img }: { img: ImageMap }) {
+  const images = img as Record<string, SiteImage>;
   const root = useRef<HTMLElement>(null);
-  const lenis = useLenis();
-  const silk = (images as Record<string, SiteImage>)["ai-paithani-silk"];
+  const silk = images["ai-paithani-silk"];
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          root.current!.querySelector("[data-mark]"),
-          { clipPath: "inset(100% 0% 0% 0%)" },
-          {
-            clipPath: "inset(0% 0% 0% 0%)",
-            ease: "none",
-            scrollTrigger: { trigger: root.current, start: "top 85%", end: "bottom bottom", scrub: 0.6 },
-          },
-        );
-      });
-    },
-    { scope: root },
-  );
+  useMotion(root, ({ gsap }) => {
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(
+        root.current!.querySelector("[data-mark]"),
+        { clipPath: "inset(100% 0% 0% 0%)" },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          ease: "none",
+          scrollTrigger: { trigger: root.current, start: "top 85%", end: "bottom bottom", scrub: 0.6 },
+        },
+      );
+    });
+  });
 
   const toTop = () => {
-    if (lenis) lenis.scrollTo(0, { duration: 1.6 });
-    else window.scrollTo({ top: 0 });
+    scrollToTarget(0, { duration: 1.6 });
     document.querySelector<HTMLElement>("#top a, #top button")?.focus({ preventScroll: true });
   };
 

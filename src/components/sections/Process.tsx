@@ -2,20 +2,21 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
-import { images, type SiteImage } from "@/content/images.generated";
+import { useMotion } from "@/lib/motion";
+import type { ImageMap, SiteImage } from "@/content/image-map";
 import { copy } from "@/content/site";
 
 /**
  * How it works: four panels stack with CSS sticky (cheap, no extra pins);
  * GSAP only scrubs the covered panel down to 0.94 and dims it.
  */
-export function Process() {
+export function Process({ img }: { img: ImageMap }) {
+  const images = img as Record<string, SiteImage>;
   const root = useRef<HTMLElement>(null);
-  const flatlay = (images as Record<string, SiteImage>)["ai-ritual-flatlay"];
+  const flatlay = images["ai-ritual-flatlay"];
 
-  useGSAP(
-    () => {
+  useMotion(root, ({ gsap }) => {
+    {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const panels = gsap.utils.toArray<HTMLElement>(root.current!.querySelectorAll("[data-panel]"));
@@ -28,9 +29,8 @@ export function Process() {
           gsap.to(panel.querySelector("[data-dim]"), { opacity: 0.6, ease: "none", scrollTrigger: { ...st } });
         });
       });
-    },
-    { scope: root },
-  );
+    }
+  });
 
   return (
     <section ref={root} id="process" aria-labelledby="process-title" className="relative px-gutter py-section">

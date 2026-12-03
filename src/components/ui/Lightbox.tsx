@@ -3,8 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight, X } from "@phosphor-icons/react";
-import { useLenis } from "lenis/react";
-import { gsap } from "@/lib/gsap";
+import { startScroll, stopScroll } from "@/lib/scroll";
 import type { SiteImage } from "@/content/images.generated";
 
 export type LightboxItem = { image: SiteImage; caption: string };
@@ -26,7 +25,6 @@ export function Lightbox({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const figure = useRef<HTMLElement>(null);
-  const lenis = useLenis();
   const open = index !== null;
 
   useEffect(() => {
@@ -34,15 +32,20 @@ export function Lightbox({
     if (!d) return;
     if (open && !d.open) {
       d.showModal();
-      lenis?.stop();
+      stopScroll();
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      gsap.fromTo(d, { opacity: 0 }, { opacity: 1, duration: reduce ? 0.2 : 0.35, ease: "outQuint" });
-      if (!reduce && figure.current) gsap.fromTo(figure.current, { scale: 0.96 }, { scale: 1, duration: 0.5, ease: "outExpo" });
+      // WAAPI: two small one-shot fades, no need to wait for GSAP.
+      d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce ? 200 : 350, easing: "cubic-bezier(0.22,1,0.36,1)" });
+      if (!reduce)
+        figure.current?.animate([{ transform: "scale(0.96)" }, { transform: "scale(1)" }], {
+          duration: 500,
+          easing: "cubic-bezier(0.16,1,0.3,1)",
+        });
     } else if (!open && d.open) {
       d.close();
-      lenis?.start();
+      startScroll();
     }
-  }, [open, lenis]);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -101,8 +104,7 @@ export function Lightbox({
                 alt={item.image.alt}
                 fill
                 sizes="100vw"
-                placeholder="blur"
-                blurDataURL={item.image.blurDataURL}
+                style={{ backgroundColor: item.image.tone }}
                 className="object-contain"
               />
             </div>

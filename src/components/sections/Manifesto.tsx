@@ -2,39 +2,36 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { gsap, MQ, SplitText, useGSAP } from "@/lib/gsap";
-import { images } from "@/content/images.generated";
+import { useMotion } from "@/lib/motion";
+import type { ImageMap, SiteImage } from "@/content/image-map";
 import { chapters, copy } from "@/content/site";
 import { ChapterHeading } from "@/components/ui/ChapterHeading";
 
-export function Manifesto() {
+export function Manifesto({ img }: { img: ImageMap }) {
+  const images = img as Record<string, SiteImage>;
   const root = useRef<HTMLElement>(null);
   const [before, after] = splitAt(copy.manifesto.text, copy.manifesto.pillAfter);
   const pill = images["ig-18"];
-  const backdrop = (images as Record<string, (typeof images)[keyof typeof images]>)["ai-darkroom"];
+  const backdrop = images["ai-darkroom"];
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add({ motion: `(prefers-reduced-motion: no-preference)` }, () => {
-        const para = root.current!.querySelector<HTMLElement>("[data-words]")!;
-        const split = SplitText.create(para, { type: "words", aria: "none" });
-        gsap.fromTo(
-          split.words,
-          { opacity: 0.15 },
-          {
-            opacity: 1,
-            ease: "none",
-            stagger: 0.08,
-            scrollTrigger: { trigger: para, start: "top 75%", end: "bottom 60%", scrub: 0.6 },
-          },
-        );
-        return () => split.revert();
-      });
-      void MQ;
-    },
-    { scope: root },
-  );
+  useMotion(root, ({ gsap, SplitText }) => {
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const para = root.current!.querySelector<HTMLElement>("[data-words]")!;
+      const split = SplitText.create(para, { type: "words", aria: "none" });
+      gsap.fromTo(
+        split.words,
+        { opacity: 0.15 },
+        {
+          opacity: 1,
+          ease: "none",
+          stagger: 0.08,
+          scrollTrigger: { trigger: para, start: "top 75%", end: "bottom 60%", scrub: 0.6 },
+        },
+      );
+      return () => split.revert();
+    });
+  });
 
   return (
     <section
@@ -68,8 +65,7 @@ export function Manifesto() {
               alt=""
               fill
               sizes="160px"
-              placeholder="blur"
-              blurDataURL={pill.blurDataURL}
+              style={{ backgroundColor: pill.tone }}
               className="object-cover"
             />
           </span>{" "}

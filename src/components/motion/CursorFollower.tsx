@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { gsap, MQ } from "@/lib/gsap";
+import { useRef } from "react";
+import { useMotion } from "@/lib/motion";
 
 /**
  * Desktop, fine pointer only. A small dot follows the pointer and grows into a ring
@@ -11,7 +11,7 @@ import { gsap, MQ } from "@/lib/gsap";
 export default function CursorFollower() {
   const root = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useMotion(root, ({ gsap, MQ }) => {
     const mm = gsap.matchMedia();
     mm.add(`${MQ.desktop} and ${MQ.fine}`, () => {
       const el = root.current!;
@@ -47,8 +47,7 @@ export default function CursorFollower() {
         document.documentElement.removeEventListener("pointerleave", leave);
       };
     });
-    return () => mm.revert();
-  }, []);
+  });
 
   return (
     <div

@@ -3,56 +3,33 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "@phosphor-icons/react";
-import { useLenis } from "lenis/react";
-import { gsap, useGSAP } from "@/lib/gsap";
-import { images, type ImageId } from "@/content/images.generated";
+import { useMotion } from "@/lib/motion";
+import { getLenis } from "@/lib/scroll";
+import type { ImageId, ImageMap, SiteImage } from "@/content/image-map";
+import { GALLERY_ROW_A as ROW_A, GALLERY_ROW_B as ROW_B, galleryCaptions as meta } from "@/content/gallery";
 import { copy } from "@/content/site";
 import { Lightbox, type LightboxItem } from "@/components/ui/Lightbox";
 
-const ROW_A: ImageId[] = ["ig-27", "ig-28", "ig-29", "ig-30", "ig-31", "ig-32", "ig-33", "ig-34"];
-const ROW_B: ImageId[] = ["ig-35", "ig-36", "ig-37", "ig-38", "ig-39", "ig-40", "ig-41", "ig-42"];
 const ALL = [...ROW_A, ...ROW_B];
 
-const meta: Partial<Record<ImageId, string>> = {
-  "ig-27": "Ganesh & Shruti · Wedding",
-  "ig-28": "Pranali · Bridal portraits",
-  "ig-29": "Shruti · Bridal portraits",
-  "ig-30": "Shivani · Bridal portraits",
-  "ig-31": "Rutuj & Priyal · Engagement · Wani",
-  "ig-32": "Akshta · Mehndi",
-  "ig-33": "Wedding portraits",
-  "ig-34": "Ganesh & Shruti · Engagement",
-  "ig-35": "Sakshi · Chandrapur",
-  "ig-36": "Portrait · Wani",
-  "ig-37": "Maternity · Wani",
-  "ig-38": "Pradnya · Warora",
-  "ig-39": "Bridal portraits · Warora",
-  "ig-40": "Abhijit & Akshra",
-  "ig-41": "Aishwarya · Bridal portraits",
-  "ig-42": "Getting ready · Amravati",
-};
 
 /**
  * Two marquee rows on the GSAP ticker, moving in opposite directions, skewed by Lenis
  * velocity (clamped, eased back). Pauses on hover, offscreen, with the pause button,
  * and becomes a static grid under reduced motion. Click opens the lightbox.
  */
-export function GalleryWall() {
+export function GalleryWall({ img }: { img: ImageMap }) {
+  const images = img as Record<string, SiteImage>;
   const root = useRef<HTMLElement>(null);
   const [paused, setPaused] = useState(false);
   const [index, setIndex] = useState<number | null>(null);
-  const velocity = useRef(0);
   const pausedRef = useRef(false);
   useEffect(() => {
     pausedRef.current = paused;
   }, [paused]);
 
-  useLenis((lenis) => {
-    velocity.current = lenis.velocity;
-  });
-
-  useGSAP(
-    () => {
+  useMotion(root, ({ gsap }) => {
+    {
       const mm = gsap.matchMedia();
       mm.add({ desktop: "(min-width: 1024px) and (prefers-reduced-motion: no-preference)", touch: "(max-width: 1023px) and (prefers-reduced-motion: no-preference)" }, (ctx) => {
         const { desktop } = ctx.conditions as Record<string, boolean>;
@@ -66,7 +43,7 @@ export function GalleryWall() {
         const speed = desktop ? 40 : 28; // px per second
 
         const tick = (_t: number, dt: number) => {
-          const v = velocity.current;
+          const v = getLenis()?.velocity ?? 0;
           skewers.forEach((s) => s(gsap.utils.clamp(-maxSkew, maxSkew, v * 0.35)));
           if (!visible || hover || pausedRef.current) return;
           rows.forEach((row, i) => {
@@ -92,9 +69,8 @@ export function GalleryWall() {
           section.removeEventListener("pointerleave", leave);
         };
       });
-    },
-    { scope: root },
-  );
+    }
+  });
 
   const items: LightboxItem[] = ALL.map((id) => ({ image: images[id], caption: meta[id] ?? "" }));
 
@@ -121,8 +97,7 @@ export function GalleryWall() {
                 alt=""
                 fill
                 sizes="(min-width: 1024px) 30vw, 45vw"
-                placeholder="blur"
-                blurDataURL={img.blurDataURL}
+                style={{ backgroundColor: img.tone }}
                 className="object-cover transition-transform duration-500 ease-(--ease-out-quint) hover:scale-[1.03]"
               />
             </button>

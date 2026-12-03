@@ -1,13 +1,12 @@
 "use client";
 
-import { m } from "motion/react";
+import clsx from "clsx";
 import { forwardRef } from "react";
 
-const spring = { type: "spring", bounce: 0, duration: 0.35 } as const;
-
-/** Two lines that morph into a cross. Component-state UI, so Motion owns it. */
+/** Two lines that morph into a cross (CSS transforms, 0.35 s). */
 export const MenuButton = forwardRef<HTMLButtonElement, { open: boolean; onClick: () => void; controls: string }>(
   function MenuButton({ open, onClick, controls }, ref) {
+    const line = "absolute left-0 block h-px w-6 bg-bone transition-transform duration-[350ms] ease-(--ease-out-quint)";
     return (
       <button
         ref={ref}
@@ -19,16 +18,8 @@ export const MenuButton = forwardRef<HTMLButtonElement, { open: boolean; onClick
         className="relative grid size-11 place-items-center rounded-full active:scale-[0.97]"
       >
         <span className="relative block h-3 w-6" aria-hidden>
-          <m.span
-            className="absolute top-0 left-0 block h-px w-6 bg-bone"
-            animate={open ? { y: 5.5, rotate: 45 } : { y: 0, rotate: 0 }}
-            transition={spring}
-          />
-          <m.span
-            className="absolute bottom-0 left-0 block h-px w-6 bg-bone"
-            animate={open ? { y: -5.5, rotate: -45 } : { y: 0, rotate: 0 }}
-            transition={spring}
-          />
+          <span className={clsx(line, "top-0", open && "translate-y-[5.5px] rotate-45")} />
+          <span className={clsx(line, "bottom-0", open && "-translate-y-[5.5px] -rotate-45")} />
         </span>
       </button>
     );

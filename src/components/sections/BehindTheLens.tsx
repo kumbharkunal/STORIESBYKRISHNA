@@ -3,17 +3,18 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { ArrowUpRight } from "@phosphor-icons/react";
-import { gsap, useGSAP } from "@/lib/gsap";
-import { images, type SiteImage } from "@/content/images.generated";
+import { useMotion } from "@/lib/motion";
+import type { ImageMap, SiteImage } from "@/content/image-map";
 import { contact, copy, marathiLine } from "@/content/site";
 
 /** Behind the lens: a bone "print" section. Verified facts only. */
-export function BehindTheLens() {
+export function BehindTheLens({ img }: { img: ImageMap }) {
+  const images = img as Record<string, SiteImage>;
   const root = useRef<HTMLElement>(null);
-  const img = (images as Record<string, SiteImage>)["ai-camera-still-life"];
+  const still = images["ai-camera-still-life"];
 
-  useGSAP(
-    () => {
+  useMotion(root, ({ gsap }) => {
+    {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const section = root.current!;
@@ -38,24 +39,22 @@ export function BehindTheLens() {
           scrollTrigger: { trigger: section, start: "top 65%" },
         });
       });
-    },
-    { scope: root },
-  );
+    }
+  });
 
   return (
     <section ref={root} id="about" aria-labelledby="about-title" className="paper relative overflow-clip px-gutter py-section">
       <div className="mx-auto grid max-w-[1440px] items-center gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
-          {img ? (
+          {still ? (
             <div data-frame className="relative aspect-[4/5] overflow-hidden bg-[#e5dccd]">
               <div data-inner className="absolute inset-0">
                 <Image
-                  src={img.src}
-                  alt={img.alt}
+                  src={still.src}
+                  alt={still.alt}
                   fill
                   sizes="(min-width: 1024px) 34vw, calc(100vw - 2rem)"
-                  placeholder="blur"
-                  blurDataURL={img.blurDataURL}
+                  style={{ backgroundColor: still.tone }}
                   className="object-cover"
                 />
               </div>

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useId, useState } from "react";
 import { CaretDown, Phone } from "@phosphor-icons/react";
-import { images, type SiteImage } from "@/content/images.generated";
+import type { ImageMap, SiteImage } from "@/content/image-map";
 import { chapters, contact, copy, eventTypes } from "@/content/site";
 import { buildInquiryText, isIndianMobile, whatsappUrl } from "@/lib/whatsapp";
 import { ChapterHeading } from "@/components/ui/ChapterHeading";
@@ -12,11 +12,12 @@ import { Button } from "@/components/ui/Button";
 type Errors = Partial<Record<"name" | "phone", string>>;
 
 /** ५ Your story. Builds a WhatsApp message; nothing is sent to or stored on this site. */
-export function Inquiry() {
+export function Inquiry({ img }: { img: ImageMap }) {
+  const images = img as Record<string, SiteImage>;
   const uid = useId();
   const [errors, setErrors] = useState<Errors>({});
-  const bokeh = (images as Record<string, SiteImage>)["ai-bokeh-lights"];
-  const petals = (images as Record<string, SiteImage>)["ai-marigold-petals"];
+  const bokeh = images["ai-bokeh-lights"];
+  const petals = images["ai-marigold-petals"];
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

@@ -3,37 +3,18 @@
 import Image from "next/image";
 import clsx from "clsx";
 import { useEffect, useRef } from "react";
-import { gsap } from "@/lib/gsap";
-import { onReveal } from "@/lib/intro";
 import type { SiteImage } from "@/content/images.generated";
 
-type Props = {
-  image: SiteImage;
-  sizes: string;
-  /** LCP image: eager, high fetch priority, marked for the preloader to decode. */
-  priority?: boolean;
-  /** Start on the intro reveal (hero) or when scrolled into view. */
-  trigger?: "reveal" | "inview";
-  duration?: number;
-  className?: string;
-  imgClassName?: string;
-};
+type Props = { image: SiteImage; sizes: string; className?: string };
 
 /**
- * The colour photograph is always painted (so LCP is never delayed). On top sits
- * its safelight copy: the same file with a static CSS filter, never animated.
- * The OGL shader (lazy chunk) takes over from the copy and develops the print;
- * without WebGL, or under reduced motion, the copy simply crossfades away.
+ * The hero print (the LCP image, always painted, high fetch priority).
+ * On top sits its safelight copy: the same file with a static CSS filter, never animated.
+ * The CSS intro fades that copy away at the hero's start time, so the develop works with
+ * no JavaScript at all. When the WebGL chunk is ready before that moment, the shader
+ * takes over (darks first, then colour) and the CSS copy is hidden.
  */
-export function DevelopImage({
-  image,
-  sizes,
-  priority = false,
-  trigger = "reveal",
-  duration = 1.6,
-  className,
-  imgClassName,
-}: Props) {
+export function DevelopImage({ image, sizes, className }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const copy = useRef<HTMLDivElement>(null);
@@ -43,82 +24,59 @@ export function DevelopImage({
     const cv = canvas.current;
     const cp = copy.current;
     if (!el || !cv || !cp) return;
-
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      cp.remove();
+    // WebGL only where it can win the race against the CSS develop without costing the
+    // main thread: desktop, fine pointer, enough cores, no Save-Data. Phones keep the CSS develop.
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    const capable =
+      window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)")
+        .matches &&
+      (navigator.hardwareConcurrency ?? 4) >= 4 &&
+      !nav.connection?.saveData;
+    if (!capable) {
       cv.remove();
       return;
     }
 
-    let disposed = false;
-    let glApi: { setProgress: (p: number) => void; dispose: () => void } | null = null;
-    const state = { p: 0 };
-    const colour = el.querySelector<HTMLImageElement>("img[data-colour]");
+    // When the CSS develop starts (ms since navigation start).
+    const introVar = getComputedStyle(document.documentElement).getPropertyValue("--intro").trim();
+    const startAt = (parseFloat(introVar) || 0.15) * 1000;
+    let dead = false;
+    let stop: (() => void) | undefined;
 
-    // Prepare the shader early (lazy chunk) so it's ready when the cloth drops.
-    const prepare = (async () => {
-      if (!colour) return null;
+    (async () => {
+      const colour = el.querySelector<HTMLImageElement>("img[data-colour]");
+      if (!colour) return;
       if (!colour.complete) await new Promise((r) => colour.addEventListener("load", r, { once: true }));
       const { createDevelop } = await import("./develop-gl");
-      if (disposed) return null;
       const tex = new window.Image();
-      tex.decoding = "async";
       tex.src = colour.currentSrc || colour.src;
       await tex.decode().catch(() => undefined);
-      if (disposed || !tex.naturalWidth) return null;
-      return createDevelop(cv, tex);
-    })().catch(() => null);
-
-    const run = async () => {
-      const api = await Promise.race([prepare, new Promise<null>((r) => setTimeout(() => r(null), 350))]);
-      if (disposed) return;
-      if (api) {
-        glApi = api;
+      if (dead || !tex.naturalWidth) return;
+      // Too late: the CSS develop has already begun, so leave it alone.
+      if (performance.now() > startAt - 30) return;
+      const api = createDevelop(cv, tex);
+      if (!api) return;
+      const timer = window.setTimeout(() => {
+        if (dead) return api.dispose();
+        cp.style.animation = "none";
+        cp.style.visibility = "hidden";
         cv.style.opacity = "1";
-        cp.style.opacity = "0";
-        gsap.to(state, {
-          p: 1,
-          duration,
-          ease: "outExpo",
-          onUpdate: () => api.setProgress(state.p),
-          onComplete: () => {
-            api.dispose();
-            cv.remove();
-            cp.remove();
-          },
+        stop = api.play(1600, () => {
+          api.dispose();
+          cv.remove();
         });
-      } else {
-        // CSS fallback: crossfade the static safelight copy (opacity only).
-        gsap.to(cp, { opacity: 0, duration, ease: "outExpo", onComplete: () => cp.remove() });
-        prepare.then((late) => late?.dispose());
-      }
-    };
-
-    let stop: (() => void) | undefined;
-    if (trigger === "reveal") {
-      stop = onReveal(run);
-    } else {
-      const io = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            io.disconnect();
-            run();
-          }
-        },
-        { rootMargin: "0px 0px -15% 0px" },
-      );
-      io.observe(el);
-      stop = () => io.disconnect();
-    }
+      }, Math.max(0, startAt - performance.now()));
+      stop = () => {
+        window.clearTimeout(timer);
+        api.dispose();
+      };
+    })().catch(() => undefined);
 
     return () => {
-      disposed = true;
+      dead = true;
       stop?.();
-      glApi?.dispose();
-      prepare.then((p) => p?.dispose());
     };
-  }, [trigger, duration]);
+  }, []);
 
   return (
     <div ref={wrap} className={clsx("relative overflow-hidden bg-ink-2", className)}>
@@ -128,23 +86,21 @@ export function DevelopImage({
         height={image.height}
         alt={image.alt}
         sizes={sizes}
-        placeholder={priority ? "empty" : "blur"}
-        blurDataURL={image.blurDataURL}
-        loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : "auto"}
+        loading="eager"
+        fetchPriority="high"
         data-colour=""
-        {...(priority ? { "data-hero-lcp": "" } : {})}
-        className={clsx("h-full w-full object-cover", imgClassName)}
+        data-hero-lcp=""
+        className="h-full w-full object-cover"
       />
-      <div ref={copy} aria-hidden className="absolute inset-0 motion-reduce:hidden">
+      <div ref={copy} aria-hidden data-intro="develop" className="absolute inset-0 motion-reduce:hidden">
         <Image
           src={image.src}
           width={image.width}
           height={image.height}
           alt=""
           sizes={sizes}
-          loading={priority ? "eager" : "lazy"}
-          className={clsx("safelight h-full w-full object-cover", imgClassName)}
+          loading="eager"
+          className="safelight h-full w-full object-cover"
         />
       </div>
       <canvas ref={canvas} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full opacity-0" />

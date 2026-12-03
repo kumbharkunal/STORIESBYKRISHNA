@@ -108,10 +108,20 @@ textarea {
   caret-color: var(--color-haldi);
 }
 
-/* Tiro Devanagari Marathi has only a regular weight: never fake a bold. */
+/* Two faces are decorative and never needed for the first frame: Tiro Devanagari Marathi
+   (the Marathi line and chapter numerals) and Zodiak italic (the hero byline). Their files
+   are only requested once html has .fonts-late, set after the first contentful frame
+   (layout.tsx). Until then they borrow metric-matched stand-ins, so the swap doesn't move
+   anything. Tiro has only a regular weight: never fake a bold. */
 [lang="mr"] {
-  font-family: var(--font-marathi);
+  font-family: "Tiro Devanagari Marathi Fallback", "Noto Serif Devanagari", serif;
   font-synthesis: none;
+}
+html.fonts-late [lang="mr"] {
+  font-family: var(--font-marathi);
+}
+html:not(.fonts-late) .font-display-italic {
+  font-family: var(--font-display);
 }
 
 img,
@@ -213,6 +223,152 @@ video {
 /* ── Safelight copy for the "develop" reveal (static filter, never animated) ─ */
 .safelight {
   filter: invert(1) sepia(1) saturate(5) hue-rotate(-28deg) brightness(0.55) contrast(1.25);
+}
+
+/* ── Intro timeline ─────────────────────────────────────────────────────────
+   CSS-driven so it plays from the first paint, before any JavaScript runs.
+   First visit: the antarpat drops at 1.15 s and the hero starts 0.4 s later.
+   Return visits (html.seen) and skips (html.skip) start the hero at once. */
+:root {
+  --intro: 1.55s;
+}
+html.seen,
+html.skip {
+  --intro: 0.15s;
+}
+
+@counter-style pad3 {
+  system: extends decimal;
+  pad: 3 "0";
+}
+@property --n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes sbk-rise {
+  from {
+    transform: translateY(112%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes sbk-clip-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes sbk-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sbk-develop {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes sbk-cloth {
+  to {
+    transform: translateY(100%);
+    visibility: hidden;
+  }
+}
+@keyframes sbk-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes sbk-count {
+  from {
+    --n: 0;
+  }
+  to {
+    --n: 100;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-intro="char"] {
+    animation: sbk-rise 1.1s var(--ease-out-expo) both;
+    animation-delay: calc(var(--intro) + 0.15s + var(--i, 0) * 32ms);
+  }
+  [data-intro="side"] {
+    animation: sbk-clip-up 1s var(--ease-out-expo) both;
+    animation-delay: calc(var(--intro) + 0.35s + var(--i, 0) * 120ms);
+  }
+  [data-intro="fade"] {
+    animation: sbk-fade-up 0.6s var(--ease-out-quint) both;
+    animation-delay: calc(var(--intro) + 0.9s + var(--i, 0) * 60ms);
+  }
+  [data-intro="develop"] {
+    animation: sbk-develop 1.6s var(--ease-out-expo) both;
+    animation-delay: var(--intro);
+  }
+  [data-preloader] {
+    animation: sbk-cloth 0.8s var(--ease-in-out-quart) 1.15s both;
+  }
+  html.skip [data-preloader] {
+    animation-delay: 0s;
+    animation-duration: 0.45s;
+  }
+  [data-preloader] [data-line] {
+    animation: sbk-wipe 0.6s var(--ease-out-quint) both;
+    animation-delay: calc(var(--i, 0) * 120ms);
+  }
+  [data-counter]::after {
+    counter-reset: n var(--n);
+    content: counter(n, pad3);
+    animation: sbk-count 1.1s var(--ease-out-quint) both;
+  }
+}
+
+/* ── First frame: defer the sections below the fold ─────────────────────────
+   Until GSAP has loaded (html.motion-ready, see src/lib/motion.ts), the sections below
+   the hero skip style, layout and paint while they are off screen, so the first frame
+   only pays for the hero. The deferral is lifted for good before any ScrollTrigger is
+   created, so pins and reveals always measure the real layout. --cis is each section's
+   measured height (phone, then desktop), used only until it first renders. ──────── */
+html:not(.motion-ready) :where(#story, #stories, #services, #films, #about, #process, #gallery, #instagram, #contact, body > footer) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--cis, 1000px);
+}
+#story { --cis: 510px; }
+#stories { --cis: 100svh; }
+#services { --cis: 1340px; }
+#films { --cis: 630px; }
+#about { --cis: 1130px; }
+#process { --cis: 2250px; }
+#gallery { --cis: 680px; }
+#instagram { --cis: 1230px; }
+#contact { --cis: 1360px; }
+body > footer { --cis: 1130px; }
+@media (min-width: 1024px) {
+  #story { --cis: 820px; }
+  #services { --cis: 1590px; }
+  #films { --cis: 1000px; }
+  #about { --cis: 1040px; }
+  #process { --cis: 2930px; }
+  #gallery { --cis: 1160px; }
+  #instagram { --cis: 1320px; }
+  #contact { --cis: 1030px; }
+  body > footer { --cis: 1280px; }
 }
 
 /* ── Reduced motion: everything visible, no loops ───────────────────────── */

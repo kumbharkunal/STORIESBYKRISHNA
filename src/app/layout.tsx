@@ -42,6 +42,12 @@ const tiro = Tiro_Devanagari_Marathi({
   preload: false,
 });
 
+const FONTS_LATE = `try{var d=document.documentElement,l=function(){d.classList.add("fonts-late")};
+if(d.classList.contains("seen")){l()}else{var P=window.PerformanceObserver,t=setTimeout(l,4000);
+if(P&&P.supportedEntryTypes&&P.supportedEntryTypes.indexOf("largest-contentful-paint")>-1){
+new P(function(_,o){o.disconnect();clearTimeout(t);setTimeout(l,0)}).observe({type:"largest-contentful-paint",buffered:true})}
+else{addEventListener("load",function(){clearTimeout(t);l()})}}}catch(e){document.documentElement.classList.add("fonts-late")}`;
+
 const title = `${brand.fullName} · Wedding photography and films, Maharashtra`;
 const description =
   "Wedding and pre-wedding photography and films by Krishna Ghodmare in Maharashtra. Capturing moments that last a lifetime.";
@@ -87,6 +93,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               "try{if(sessionStorage.getItem('sbk-seen')){document.documentElement.classList.add('seen')}}catch(e){}",
           }}
         />
+        {/* The decorative faces (globals.css, .fonts-late) wait for the first contentful frame,
+            so the hero print and the two text faces get the connection to themselves.
+            Return visits have them cached and apply them at once. */}
+        <script dangerouslySetInnerHTML={{ __html: FONTS_LATE }} />
       </head>
       <body>{children}</body>
     </html>

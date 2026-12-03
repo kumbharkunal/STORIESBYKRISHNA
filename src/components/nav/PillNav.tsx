@@ -1,22 +1,21 @@
 "use client";
 
 import clsx from "clsx";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { LazyMotion, m } from "motion/react";
-import { useLenis } from "lenis/react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { loadMotion, scheduleMotion } from "@/lib/motion";
+import { scrollToTarget, startScroll, stopScroll, useLenis } from "@/lib/scroll";
 import { nav, whatsappLink } from "@/content/site";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { MenuButton } from "./MenuButton";
 import { MobileMenu } from "./MobileMenu";
 
-const loadFeatures = () => import("@/lib/motion-features").then((r) => r.default);
 const SECTIONS = ["story", "stories", "services", "films", "about", "contact"];
 type Phase = "closed" | "opening" | "open" | "closing";
 
 export function PillNav() {
   const pill = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
@@ -25,6 +24,9 @@ export function PillNav() {
   const [active, setActive] = useState<string | null>(null);
   const [hidden, setHidden] = useState(false);
   const [past, setPast] = useState(false);
+  const [indicator, setIndicator] = useState<string | null>(null);
+  // The sheet's social logos are only fetched once someone opens the menu.
+  const [armed, setArmed] = useState(false);
   const lenis = useLenis();
   const open = phase === "open" || phase === "opening";
 
@@ -41,32 +43,73 @@ export function PillNav() {
     return () => io.disconnect();
   }, []);
 
+  // Sliding indicator: one highlight layer, windowed with clip-path (cheaper than layout animation).
+  useLayoutEffect(() => {
+    const measure = () => {
+      const ul = list.current;
+      const link = ul?.querySelector<HTMLElement>(`a[href="#${active}"]`);
+      if (!ul || !link) return setIndicator(null);
+      const left = link.offsetLeft;
+      const right = ul.clientWidth - (left + link.offsetWidth);
+      setIndicator(`inset(0px ${right}px 0px ${left}px round 999px)`);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [active]);
+
   // Hide on scroll down, return on scroll up (Lenis direction); always visible near the top.
-  useLenis(
-    (l) => {
+  useEffect(() => {
+    if (!lenis) return;
+    const onScroll = () => {
       if (phase !== "closed") return;
-      setPast(l.scroll > window.innerHeight * 0.8);
-      if (l.scroll < 120) setHidden(false);
-      else if (l.direction === 1) setHidden(true);
-      else if (l.direction === -1) setHidden(false);
-    },
-    [phase],
-  );
+      setPast(lenis.scroll > window.innerHeight * 0.8);
+      if (lenis.scroll < 120) setHidden(false);
+      else if (lenis.direction === 1) setHidden(true);
+      else if (lenis.direction === -1) setHidden(false);
+    };
+    lenis.on("scroll", onScroll);
+    return () => lenis.off("scroll", onScroll);
+  }, [lenis, phase]);
 
-  useGSAP(() => {
-    if (!pill.current) return;
-    gsap.to(pill.current, { yPercent: hidden && !open ? -140 : 0, duration: 0.45, ease: "outExpo" });
-  }, [hidden, open]);
+  const lock = useCallback((on: boolean) => {
+    const html = document.documentElement;
+    const main = document.querySelector("main");
+    const footer = document.querySelector("footer");
+    if (on) {
+      stopScroll();
+      html.style.overflow = "hidden";
+      main?.setAttribute("inert", "");
+      footer?.setAttribute("inert", "");
+    } else {
+      startScroll();
+      html.style.overflow = "";
+      main?.removeAttribute("inert");
+      footer?.removeAttribute("inert");
+    }
+  }, []);
 
-  // The sheet timeline: clip-path from the pill's rect to the full sheet.
-  const buildTimeline = useCallback(() => {
+  const openMenu = useCallback(async () => {
+    if (phase !== "closed") return; // ignore taps mid-transition
+    setPhase("opening");
+    setArmed(true);
+    lock(true);
+    history.pushState({ sbkMenu: true }, "");
+    const { gsap } = await loadMotion();
     const s = sheet.current!;
     const p = pill.current!;
     const sr = s.getBoundingClientRect();
     const pr = p.getBoundingClientRect();
     const from = `inset(${pr.top - sr.top}px ${sr.right - pr.right}px ${sr.bottom - pr.bottom}px ${pr.left - sr.left}px round 999px)`;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const t = gsap.timeline({ paused: true });
+    tl.current?.kill();
+    const t = gsap.timeline({
+      paused: true,
+      onComplete: () => {
+        setPhase("open");
+        sheet.current?.querySelector<HTMLElement>("a")?.focus();
+      },
+    });
     t.set(s, { visibility: "visible" })
       .fromTo(s, { clipPath: from }, { clipPath: "inset(0px 0px 0px 0px round 28px)", duration: reduce ? 0.01 : 0.6, ease: "drawer" })
       .fromTo(
@@ -75,43 +118,9 @@ export function PillNav() {
         { autoAlpha: 1, y: 0, duration: reduce ? 0.2 : 0.45, ease: "outQuint", stagger: { each: 0.05, ease: "power2.out" } },
         reduce ? 0 : 0.12,
       );
-    return t;
-  }, []);
-
-  const lock = useCallback(
-    (on: boolean) => {
-      const html = document.documentElement;
-      const main = document.querySelector("main");
-      const footer = document.querySelector("footer");
-      if (on) {
-        lenis?.stop();
-        html.style.overflow = "hidden";
-        main?.setAttribute("inert", "");
-        footer?.setAttribute("inert", "");
-      } else {
-        lenis?.start();
-        html.style.overflow = "";
-        main?.removeAttribute("inert");
-        footer?.removeAttribute("inert");
-      }
-    },
-    [lenis],
-  );
-
-  const openMenu = useCallback(() => {
-    if (phase !== "closed") return; // ignore taps mid-transition
-    setPhase("opening");
-    lock(true);
-    history.pushState({ sbkMenu: true }, "");
-    tl.current?.kill();
-    const t = buildTimeline();
     tl.current = t;
-    t.eventCallback("onComplete", () => {
-      setPhase("open");
-      sheet.current?.querySelector<HTMLElement>("a")?.focus();
-    });
-    t.timeScale(1).play(0);
-  }, [phase, lock, buildTimeline]);
+    t.play(0);
+  }, [phase, lock]);
 
   const closeMenu = useCallback(
     (fromPopstate = false) => {
@@ -119,19 +128,14 @@ export function PillNav() {
       setPhase("closing");
       const t = tl.current;
       const done = () => {
-        gsap.set(sheet.current, { visibility: "hidden" });
+        if (sheet.current) sheet.current.style.visibility = "hidden";
         setPhase("closed");
         lock(false);
         button.current?.focus();
         const target = pendingTarget.current;
         pendingTarget.current = null;
-        if (target) {
-          const el = document.querySelector<HTMLElement>(target);
-          if (el) {
-            if (lenis) lenis.scrollTo(el, { offset: -16 });
-            else el.scrollIntoView();
-          }
-        }
+        const el = target ? document.querySelector<HTMLElement>(target) : null;
+        if (el) scrollToTarget(el, { offset: -16 });
       };
       if (!fromPopstate && history.state?.sbkMenu) history.back();
       if (t) {
@@ -139,7 +143,7 @@ export function PillNav() {
         t.timeScale(1.5).reverse(); // exits faster than entrances
       } else done();
     },
-    [phase, lock, lenis],
+    [phase, lock],
   );
 
   // Back gesture closes the menu.
@@ -157,10 +161,9 @@ export function PillNav() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeMenu();
       if (e.key !== "Tab") return;
-      const nodes = [
-        button.current,
-        ...Array.from(sheet.current?.querySelectorAll<HTMLElement>("a, button") ?? []),
-      ].filter(Boolean) as HTMLElement[];
+      const nodes = [button.current, ...Array.from(sheet.current?.querySelectorAll<HTMLElement>("a, button") ?? [])].filter(
+        Boolean,
+      ) as HTMLElement[];
       const first = nodes[0];
       const last = nodes[nodes.length - 1];
       if (e.shiftKey && document.activeElement === first) {
@@ -183,87 +186,90 @@ export function PillNav() {
     return () => mq.removeEventListener("change", on);
   }, [closeMenu]);
 
+  useEffect(() => scheduleMotion(), []);
+
   const wa = whatsappLink("Hi Stories By Krishna! I'd like to check your availability for my date.");
 
   return (
-    <LazyMotion features={loadFeatures} strict>
-      <header>
-        <div
-          ref={pill}
-          onFocus={() => setHidden(false)}
-          className={clsx(
-            open ? "z-[75]" : "z-(--z-nav)",
-            "fixed left-1/2 flex h-[54px] w-[min(720px,calc(100vw-24px))] -translate-x-1/2 items-center justify-between rounded-full pr-1.5 pl-5",
-            "top-[max(12px,env(safe-area-inset-top))] transition-[background-color,border-color,box-shadow] duration-300",
-            open ? "border border-transparent bg-transparent" : "glass",
-            past && !open && "shadow-[0_14px_40px_-18px_rgb(0_0_0/0.8)]",
-          )}
-        >
-          <a href="#top" aria-label="Stories By Krishna, back to top" className="flex min-h-11 items-center">
-            <Wordmark decorative className="h-[24px] w-auto text-bone" />
-          </a>
+    <header>
+      <div
+        ref={pill}
+        onFocus={() => setHidden(false)}
+        className={clsx(
+          open ? "z-[75]" : "z-(--z-nav)",
+          "fixed left-1/2 flex h-[54px] w-[min(720px,calc(100vw-24px))] items-center justify-between rounded-full pr-1.5 pl-5",
+          "top-[max(12px,env(safe-area-inset-top))] transition-[translate,background-color,border-color,box-shadow] duration-[450ms] ease-(--ease-out-expo)",
+          "-translate-x-1/2",
+          hidden && !open ? "-translate-y-[140%]" : "translate-y-0",
+          open ? "border border-transparent bg-transparent" : "glass",
+          past && !open && "shadow-[0_14px_40px_-18px_rgb(0_0_0/0.8)]",
+        )}
+      >
+        <a href="#top" aria-label="Stories By Krishna, back to top" className="flex min-h-11 items-center">
+          <Wordmark decorative className="h-[24px] w-auto text-bone" />
+        </a>
 
-          {/* Desktop links with the sliding indicator */}
-          <nav aria-label="Primary" className="hidden md:block">
-            <ul className="flex items-center gap-1">
-              {nav.map((item) => {
-                const isActive = active === item.href.slice(1);
-                return (
-                  <li key={item.href} className="relative">
-                    {isActive && (
-                      <m.span
-                        layoutId="nav-active"
-                        className="absolute inset-0 rounded-full bg-bone/10"
-                        transition={{ type: "spring", bounce: 0, duration: 0.35 }}
-                        aria-hidden
-                      />
+        {/* Desktop links with the sliding indicator */}
+        <nav aria-label="Primary" className="hidden md:block">
+          <ul ref={list} className="relative flex items-center gap-1">
+            <span
+              aria-hidden
+              className={clsx(
+                "pointer-events-none absolute inset-0 rounded-full bg-bone/10 transition-[clip-path,opacity] duration-[350ms] ease-(--ease-out-quint)",
+                indicator ? "opacity-100" : "opacity-0",
+              )}
+              style={{ clipPath: indicator ?? undefined }}
+            />
+            {nav.map((item) => {
+              const isActive = active === item.href.slice(1);
+              return (
+                <li key={item.href} className="relative">
+                  <a
+                    href={item.href}
+                    aria-current={isActive ? "location" : undefined}
+                    className={clsx(
+                      "relative inline-flex min-h-11 items-center rounded-full px-3.5 text-[0.9rem] transition-colors duration-200",
+                      isActive ? "text-bone" : "text-bone/70 hover:text-bone",
                     )}
-                    <a
-                      href={item.href}
-                      aria-current={isActive ? "location" : undefined}
-                      className={clsx(
-                        "relative inline-flex min-h-11 items-center rounded-full px-3.5 text-[0.9rem] transition-colors duration-200",
-                        isActive ? "text-bone" : "text-bone/70 hover:text-bone",
-                      )}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
 
-          <div className="flex items-center gap-1">
-            <span className="hidden md:inline-flex">
-              <Magnetic>
-                <a
-                  href={wa}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[42px] items-center rounded-full bg-sindoor px-4 text-[0.9rem] font-medium text-bone transition-transform active:scale-[0.97]"
-                >
-                  Book a date
-                </a>
-              </Magnetic>
-            </span>
-            <span className="md:hidden">
-              <MenuButton ref={button} open={open} controls="mobile-menu" onClick={() => (open ? closeMenu() : openMenu())} />
-            </span>
-          </div>
+        <div className="flex items-center gap-1">
+          <span className="hidden md:inline-flex">
+            <Magnetic>
+              <a
+                href={wa}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[42px] items-center rounded-full bg-sindoor px-4 text-[0.9rem] font-medium text-bone transition-transform active:scale-[0.97]"
+              >
+                Book a date
+              </a>
+            </Magnetic>
+          </span>
+          <span className="md:hidden">
+            <MenuButton ref={button} open={open} controls="mobile-menu" onClick={() => (open ? closeMenu() : void openMenu())} />
+          </span>
         </div>
+      </div>
 
-        <MobileMenu
-          ref={sheet}
-          id="mobile-menu"
-          active={active}
-          onBackdrop={() => closeMenu()}
-          onNavigate={(href) => {
-            pendingTarget.current = href;
-            closeMenu();
-          }}
-        />
-      </header>
-    </LazyMotion>
+      <MobileMenu
+        ref={sheet}
+        id="mobile-menu"
+        active={active}
+        armed={armed}
+        onBackdrop={() => closeMenu()}
+        onNavigate={(href) => {
+          pendingTarget.current = href;
+          closeMenu();
+        }}
+      />
+    </header>
   );
 }
