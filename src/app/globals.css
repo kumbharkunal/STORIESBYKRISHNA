@@ -440,7 +440,7 @@ html.skip {
 #services { --cis: 1115px; }
 #films { --cis: 480px; }
 #about { --cis: 920px; }
-#process { --cis: 1000px; }
+#process { --cis: 970px; }
 #gallery { --cis: 535px; }
 #instagram { --cis: 1040px; }
 #contact { --cis: 1200px; }
@@ -451,7 +451,7 @@ body > footer { --cis: 920px; }
   #services { --cis: 1035px; }
   #films { --cis: 650px; }
   #about { --cis: 690px; }
-  #process { --cis: 1000px; }
+  #process { --cis: 950px; }
   #gallery { --cis: 815px; }
   #instagram { --cis: 970px; }
   #contact { --cis: 690px; }
