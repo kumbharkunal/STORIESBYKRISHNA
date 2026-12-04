@@ -412,13 +412,13 @@ html.skip {
 
 /* ── Hero stage (desktop) ───────────────────────────────────────────────────
    The stage is the screen less the top padding (7rem), the CTA row (the two-line
-   Marathi caption, 3.2rem) and the bottom padding (3rem), never under 30rem. The centre
+   Marathi caption, 3.7rem at 1.35rem) and the bottom padding (3rem), never under 30rem. The centre
    print is 4:5 and sits at -46% from the middle, so 70% of the stage's height is the
    widest it can be and still clear the CTA row. Container query units would say this
    directly, but cqh reads 0 in Chrome for this flex-sized stage. ─────────────────── */
 @media (min-width: 64rem) {
   #top {
-    --print: min(34vw, 520px, max(21rem, (100svh - 13.2rem) * 0.7));
+    --print: min(34vw, 520px, max(21rem, (100svh - 13.7rem) * 0.7));
   }
 }
 

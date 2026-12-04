@@ -288,7 +288,7 @@ export function Hero({ img }: { img: ImageMap }) {
               {copy.hero.secondaryCta}
             </ButtonLink>
           </div>
-          <p data-intro="fade" style={i(4)} lang="mr" className="text-[1.15rem] leading-snug text-bone/85 lg:text-right">
+          <p data-intro="fade" style={i(4)} lang="mr" className="text-[1.15rem] leading-snug text-bone/85 lg:text-right lg:text-[1.35rem]">
             {marathiLine.lines[0]}
             <br />
             {marathiLine.lines[1]}
