@@ -72,10 +72,16 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Sections that receive focus from an in-page jump (SmoothScroll) are landing points, not
+   controls: no ring around a whole chapter. */
+:where(main, section, footer)[tabindex="-1"]:focus {
+  outline: none;
+}
+
 /* A control that focus scrolls into view lands below the fixed pill nav, and clear of the
    bottom edge with its ring (WCAG 2.4.11). Set on the controls, not as scroll-padding on
    html: Lenis honours that too, and every section jump landed 5rem low. */
-:where(a, button, input, select, textarea, [tabindex]) {
+:where(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])) {
   scroll-margin-block: 5rem 1.5rem;
 }
 

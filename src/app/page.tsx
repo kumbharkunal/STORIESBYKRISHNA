@@ -59,15 +59,17 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
+      {/* Skips the header into <main>, which starts with the hero (its h1 and booking
+          links); it used to jump to the first chapter and skip those too. */}
       <a
-        href="#story"
+        href="#main"
         className="fixed top-3 left-3 z-[100] -translate-y-24 rounded-full bg-bone px-4 py-2 text-ink focus:translate-y-0"
       >
         Skip to content
       </a>
       <Preloader />
       <PillNav />
-      <main>
+      <main id="main" tabIndex={-1} className="focus:outline-none">
         <Hero img={pick(["ig-01", "ig-02", "ig-03", "ig-04"])} />
         <Manifesto img={pick(["ig-18", "ai-darkroom"])} />
         <SelectedStories img={pick(stories.map((s) => s.image))} />

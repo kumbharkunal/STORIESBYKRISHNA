@@ -22,7 +22,13 @@ export function SmoothScroll() {
       const a = (e.target as Element | null)?.closest?.("a[href*='#']");
       if (!(a instanceof HTMLAnchorElement) || a.pathname !== location.pathname || a.hash.length < 2) return;
       const el = document.getElementById(decodeURIComponent(a.hash.slice(1)));
-      if (el) prepareJump(el);
+      if (!el) return;
+      prepareJump(el);
+      // Lenis takes the click over to scroll smoothly, so the browser no longer moves focus
+      // to the target as a native fragment jump does: the skip link and the chapter links
+      // left keyboard focus in the header. Move it here; the scroll stays Lenis's.
+      if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+      el.focus({ preventScroll: true });
     };
     window.addEventListener("click", onClick, true);
     return () => window.removeEventListener("click", onClick, true);
