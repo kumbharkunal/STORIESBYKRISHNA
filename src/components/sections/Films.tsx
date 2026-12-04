@@ -177,8 +177,19 @@ export function Films({ img }: { img: ImageMap }) {
                 </div>
                 <p className="display mt-4 text-[clamp(1.35rem,2.2vw,2rem)] leading-tight font-[280]">{f.names ?? f.line}</p>
                 {f.names && f.line ? <p className="mt-1 font-display-italic text-bone/75 italic">{f.line}</p> : null}
+                {/* Separators as on the story cards: the dot is drawn, a comma is spoken. */}
                 <p className="caption mt-2 text-smoke">
-                  {f.meta}
+                  {f.meta.split(" · ").map((part, k) => (
+                    <span key={k}>
+                      {k > 0 && (
+                        <>
+                          <span className="sr-only">, </span>
+                          <span aria-hidden className="before:content-['_·_']" />
+                        </>
+                      )}
+                      {part}
+                    </span>
+                  ))}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </p>
               </a>
