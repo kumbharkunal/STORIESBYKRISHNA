@@ -332,6 +332,13 @@ Everything below was measured on the production build (`npm run build && npm run
   - Cause: on a fresh deploy every photo size is encoded on its first request. An AVIF took about 1.2 s cold against about 0.4 s from cache.
   - Fix: `npm run warm:images` (scripts/warm-images.mjs) asks for all 900 variants (50 photos × 9 widths × AVIF and WebP) after a deploy. Vercel keeps optimized images per source image across deployments.
   - After warming: 900 of 900 cached.
+- **Reported after launch: the stories rail didn't scroll smoothly (short of 120 fps).**
+  - Measured: a Chrome trace of a steady wheel scroll through the rail on desktop.
+  - Cause: nothing the rail moves had its own compositor layer. Every frame re-rasterised the cards (photos, the safelight filter and mask, the names' blurred shadows): 17.6 s of raster work across threads during a 6 s scroll. The "१ / ८" counter also rewrote its text on every scroll update, forcing a layout.
+  - Fix: `will-change: transform` on the held section, the track and the progress bar, and on the moving parts of the cards on or near the screen (`data-near`). Only near cards are promoted, which keeps GPU memory small on phones, and off-screen cards aren't updated.
+  - Fix: the counter changes only with the card number. The eight photos load and decode when the rail sets up, not mid-swipe. The cursor label's hit test waits until scrolling stops.
+  - Result: raster 2.5 s (−86%), repaints −33%, layouts −71%, main thread 2.4 → 2.0 ms a frame.
+  - Tried and dropped: promoting the sticky Process panels changed nothing.
 
 ## Progress
 

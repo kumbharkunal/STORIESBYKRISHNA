@@ -55,11 +55,23 @@ export function SelectedStories({ img }: { img: ImageMap }) {
         widths = cards.map((c) => c.offsetWidth);
         edge = window.innerWidth - (parseFloat(getComputedStyle(track).paddingRight) || 0);
       };
+      // Cards on screen, or within half a screen of it, are "near": only they are updated each
+      // frame and only their moving parts get compositor layers (data-near, globals.css), so a
+      // frame moves a few layers instead of repainting photos, the safelight filter and mask,
+      // and the names' shadows. Off-screen cards keep their last values.
+      const near = cards.map(() => false);
       const paint = () => {
         const x = gsap.getProperty(track, "x") as number;
         const w = window.innerWidth;
-        cards.forEach((_, i) => {
+        cards.forEach((card, i) => {
           const left = lefts[i] + x;
+          const isNear = left < w * 1.5 && left + widths[i] > -w * 0.5;
+          if (isNear !== near[i]) {
+            near[i] = isNear;
+            if (isNear) card.dataset.near = "";
+            else delete card.dataset.near;
+          }
+          if (!isNear) return;
           // Inner parallax: -6% to 6% while the card crosses the screen.
           setInner[i](-6 + 12 * gsap.utils.clamp(0, 1, (w - left) / (w + widths[i])));
           // The print arrives as its safelight negative and develops from its left edge as
@@ -70,6 +82,19 @@ export function SelectedStories({ img }: { img: ImageMap }) {
           setNegIn[i](-off);
         });
       };
+
+      // The photos are lazy by default, so each one loaded and decoded as it slid in, mid-swipe.
+      // Ask for all of them now and decode them before they come on screen.
+      section.querySelectorAll<HTMLImageElement>("[data-card] img").forEach((img) => {
+        img.loading = "eager";
+        const decode = () => void img.decode().catch(() => undefined);
+        if (img.complete) decode();
+        else img.addEventListener("load", decode, { once: true });
+      });
+
+      // The counter's text only changes when the card number does (a text write every scroll
+      // update forced a layout every frame).
+      let shown = 1;
 
       measure();
       const tween = gsap.to(track, {
@@ -89,7 +114,10 @@ export function SelectedStories({ img }: { img: ImageMap }) {
           onUpdate: (self) => {
             gsap.set(bar, { scaleX: self.progress });
             const i = Math.min(cards.length, Math.floor(self.progress * cards.length) + 1);
-            count.textContent = `${deva(i)} / ${deva(cards.length)}`;
+            if (i !== shown) {
+              shown = i;
+              count.textContent = `${deva(i)} / ${deva(cards.length)}`;
+            }
           },
         },
       });
@@ -125,6 +153,7 @@ export function SelectedStories({ img }: { img: ImageMap }) {
 
       return () => {
         section.removeEventListener("focusin", onFocus);
+        cards.forEach((card) => delete card.dataset.near);
         // quickSetter values are not part of the context: reset them by hand.
         gsap.set(negs, { clearProps: "visibility,transform" });
         gsap.set([...negIns, ...inners.flat()], { clearProps: "transform" });

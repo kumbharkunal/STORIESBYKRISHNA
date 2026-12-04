@@ -52,20 +52,20 @@ export default function CursorFollower() {
         gsap.to(el, { autoAlpha: 1, duration: 0.2, overwrite: "auto" });
         update(e.target as Element | null);
       };
-      let raf = 0;
+      // Re-read once the page settles, not every scrolled frame: a hit test per frame forced a
+      // style pass in the middle of the stories scrub.
+      let settle = 0;
       const scrolled = () => {
-        if (px < 0 || raf) return;
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          update(document.elementFromPoint(px, py));
-        });
+        if (px < 0) return;
+        window.clearTimeout(settle);
+        settle = window.setTimeout(() => update(document.elementFromPoint(px, py)), 120);
       };
       const leave = () => gsap.to(el, { autoAlpha: 0, duration: 0.2 });
       window.addEventListener("pointermove", move, { passive: true });
       window.addEventListener("scroll", scrolled, { passive: true });
       document.documentElement.addEventListener("pointerleave", leave);
       return () => {
-        cancelAnimationFrame(raf);
+        window.clearTimeout(settle);
         window.removeEventListener("pointermove", move);
         window.removeEventListener("scroll", scrolled);
         document.documentElement.removeEventListener("pointerleave", leave);

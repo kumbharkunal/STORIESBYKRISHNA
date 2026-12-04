@@ -485,6 +485,18 @@ body > footer { --cis: 920px; }
 @media (min-width: 64rem) {
   [data-runway] { --card: min(38vw, 560px, calc((100svh - 19.5rem) * 0.8)); }
 }
+/* While the rail scrubs, the track, its progress bar and the moving parts of the cards on or
+   near the screen (data-near, set by SelectedStories) have their own compositor layers: a
+   frame moves layers instead of repainting photos, the safelight filter and mask, and the
+   names' shadows. Promoting near cards only keeps GPU memory small on phones. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The held (sticky) section too: unpromoted, it and its runway repainted every frame. */
+  :where(html.motion-ready) #stories,
+  :where(html.motion-ready) #stories :is([data-track], [data-bar]),
+  #stories [data-near] :is([data-inner], [data-neg], [data-neg-in]) {
+    will-change: transform;
+  }
+}
 [data-runway-tail] {
   display: none;
   height: max(0px, 2 * var(--gutter) + var(--n) * var(--card) + (var(--n) - 1) * var(--gap) - 100vw);
