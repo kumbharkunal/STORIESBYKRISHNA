@@ -232,6 +232,31 @@ Everything below was measured on the production build (`npm run build && npm run
 - **Smaller fixes:** a deeper scrim under couple names (light photos measured 3.5 to 4.3:1). The cursor label is re-read after a scroll, so it no longer lingers over content that moved under a still pointer.
 - **Kept:** the wordmark (the studio's logo); the hero line (their bio, rule 5); no invented story text (rule 1); the About still life until a photo of Krishna arrives (TODO(client)).
 
+**Jury round 5** (critic 7.0, estimate about 8.1; card in docs/qa/jury-round-5.md). Its list went into the gstack design review below (process ramp, focus ring shape, couplet size, apostrophe, name shadow).
+
+**Why the jury loop stops at round 5.** The brief asked for 8 or more in every category. Five rounds of independent critics settled at 7 in each (overall 6.65, 7.0, 7.0, 7.15, 7.0; the jury estimate is about 8.1 to 8.3).
+- **Content cannot reach 8 under the brief's own rules.** Every round asked for things rule 1 forbids inventing: story text per couple, delivery numbers, testimonials. Rule 5 keeps the studio's own lines, which the critics called stock. The About still life stays until a photo of Krishna arrives.
+- **The critics now contradict each other.** Item numbers in Services were too similar to the chapter numbers (round 3), then too small (round 4). The curtain from the 404 was asked for (round 4), then counted against Usability (round 5) while lifting Animations to 8.
+- **What remains is outside the demo's scope or measurement:**
+  - story pages and an on-site film player (next steps);
+  - the studio's wordmark;
+  - the shoot's cold-browser first paint and its phone settle floor (load + 1.8 s).
+- **The developer areas did reach 8:** Semantics/SEO, Animations, Accessibility, Responsive and Markup are all 8; WPO is 7, on the audit's JPEG-candidate count.
+
+**gstack `/design-review --quick`** (report: docs/qa/gstack-design-review.md):
+- **Setup:** DESIGN.md is spec-format, so its tokens are normative. impeccable's detector scanned the rendered DOM: 19 `cramped-padding` hits, all false positives (photos filling frames, `clamp()` padding a static scan can't read), and 0 slop.
+- **Outside voices unavailable:** Codex isn't installed, and the Claude design subagent stopped at the account's usage limit.
+- **10 findings, 10 fixed,** one commit each, re-tested in the browser:
+  - "Skip to content" now targets `<main>` (it skipped the h1 and booking links). In-page jumps move focus, because Lenis's anchors had left keyboard focus in the header.
+  - Process step titles sit under the chapter heading's size.
+  - Process tones and the paper shade are tokens.
+  - Film captions draw their dots and speak commas.
+  - Film labels are solid, so glass stays on the pill nav.
+  - Curly apostrophe; one process ramp; pill focus rings; the couplet at 21.6 px (the hero still clears its CTA row by 29 to 34 px on short laptops); a firmer name shadow.
+- **Scores:** design B+ → A-, AI slop A → A.
+- **Deferred until the studio supplies facts:** answers to visitors' objections (price, availability, travel, delivery time), reviews as proof, and any risk reversal it really offers.
+- **Not used any more:** the AI ritual flat lay (it washed the process ramp). It stays in assets-src and IMAGE_PROMPTS.md for later pages.
+
 **Accessibility pass (WCAG 2.2 AA; accessibility-engineering skill).** axe was already clean, so this covered what it can't check: a keyboard walk of all 84 stops, the menu and lightbox, the form, forced colours, text spacing, and 320 / 640 px zoom. Found and fixed:
 - **Focus off screen (2.4.7, 2.4.11):**
   - Story cards 13–17 and gallery photos took focus off screen. A focused story card now moves the scrub to where it is on screen.
@@ -286,5 +311,5 @@ Everything below was measured on the production build (`npm run build && npm run
 - [x] Phase 6: motion (reviewed in Phase 9)
 - [x] Phase 7: mobile pass
 - [x] Phase 8: performance
-- [ ] Phase 9: QA
+- [x] Phase 9: QA
 - [ ] Phase 10: ship

@@ -117,7 +117,7 @@ Nothing on this list appears on the site as fact. Each item is either left out o
 
 **Photographs and films:** all photographs and film loops of people are the work of Stories By Krishna Ghodmare, taken from the studio's public Instagram for this pitch. They belong to the studio.
 
-**AI images:** six textures and still lifes (silk, camera, ritual flat lay, bokeh, darkroom, marigold petals), generated in ChatGPT from the prompts in `IMAGE_PROMPTS.md`.
+**AI images:** six textures and still lifes (silk, camera, ritual flat lay, bokeh, darkroom, marigold petals), generated in ChatGPT from the prompts in `IMAGE_PROMPTS.md`. Five are on the page; the ritual flat lay is kept for later pages.
 
 **Fonts:**
 - **Zodiak and Satoshi** by the Indian Type Foundry, under the ITF Free Font License 2.0 (included in Fontshare's download). The licence allows commercial use and self-hosting. It does not allow modifying the files or redistributing them through a public repository. So the `.woff2` files are gitignored, and `scripts/fetch-fonts.mjs` downloads the official files untouched before each dev run and build.

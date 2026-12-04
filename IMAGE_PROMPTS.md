@@ -28,7 +28,7 @@ Create a photorealistic low-key still life of a modern full-frame mirrorless cam
 
 ## 3. ai-ritual-flatlay.png
 
-- **Used in:** "How it works", behind one panel at low opacity.
+- **Used in:** nothing on the homepage since QA. It sat behind one "How it works" panel at low opacity and washed the darkroom-to-daylight ramp grey-brown. Kept for later pages.
 - **Request:** 1536×1024 (3:2). **Final:** 1536×1024, no crop.
 - **Format:** PNG source → JPEG master (q82).
 
