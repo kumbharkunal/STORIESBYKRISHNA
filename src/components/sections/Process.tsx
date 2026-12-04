@@ -86,7 +86,8 @@ export function Process({ img }: { img: ImageMap }) {
                 >
                   {deva(i + 1)}
                 </span>
-                <h3 className="display relative text-h1 font-[240]">{step.title}</h3>
+                {/* Under the chapter heading's size (h2), so the step titles never outrank it. */}
+                <h3 className="display relative text-[clamp(1.875rem,3.4vw,3.25rem)] leading-[1] font-[240]">{step.title}</h3>
                 {/* Every description starts on the same column line (right-aligned blocks of
                     different lengths started at different x). */}
                 <p className={clsx("relative max-w-[40ch] text-lead", paper ? "text-ink/75" : "text-bone/85")}>
