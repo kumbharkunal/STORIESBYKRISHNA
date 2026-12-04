@@ -62,12 +62,21 @@
 }
 
 /* ── Base ───────────────────────────────────────────────────────────────── */
+/* No scrollbar-gutter here: where the scrollbar is hidden (headless capture) a stable
+   gutter still reserved 8 px, so every band stopped short of the right edge. The menu's
+   scroll lock reserves it only when a classic scrollbar is really there (PillNav). */
 html {
   background: var(--color-ink);
   color: var(--color-bone);
-  scrollbar-gutter: stable;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
+}
+
+/* A control that focus scrolls into view lands below the fixed pill nav, and clear of the
+   bottom edge with its ring (WCAG 2.4.11). Set on the controls, not as scroll-padding on
+   html: Lenis honours that too, and every section jump landed 5rem low. */
+:where(a, button, input, select, textarea, [tabindex]) {
+  scroll-margin-block: 5rem 1.5rem;
 }
 
 body {
@@ -103,10 +112,11 @@ h3 {
   color: var(--color-bone);
 }
 
+/* The ring follows each control's own corners (pills stay pills). No border-radius here:
+   unlayered, it would beat Tailwind's rounded-full and square a pill while focused. */
 :focus-visible {
   outline: 2px solid var(--color-haldi);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
 /* On bone (paper) sections haldi fails 3:1, so the ring turns sindoor. */
@@ -121,6 +131,15 @@ h3 {
 .paper ::selection {
   background: var(--color-ink);
   color: var(--color-bone);
+}
+
+/* Forced colours (Windows contrast themes): an SVG that sets its own colour (the bone
+   wordmark, icons) keeps it, so on a light canvas it vanished. Inheriting takes the
+   system text colour instead. */
+@media (forced-colors: active) {
+  svg {
+    color: inherit;
+  }
 }
 
 input,
@@ -248,8 +267,10 @@ video {
 }
 
 /* ── Glass (one layer on screen at a time) ──────────────────────────────── */
+/* 78% ink keeps the pill's 70%-bone links at 5.5:1 even over the bone About section (at
+   55% they fell to 2.6:1 there); over dark sections it looks the same as before. */
 .glass {
-  background: color-mix(in oklab, var(--color-ink) 55%, transparent);
+  background: color-mix(in oklab, var(--color-ink) 78%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   backdrop-filter: blur(18px) saturate(160%);
   border: 1px solid rgb(255 255 255 / 0.1);
@@ -269,6 +290,15 @@ video {
     backdrop-filter: none;
   }
 }
+/* Forced colours keep a background's alpha, so the page showed through the menu sheet
+   behind its links. The glass becomes the opaque system canvas. */
+@media (forced-colors: active) {
+  .glass {
+    background: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 
 /* ── Safelight copy for the "develop" reveal (static filter, never animated) ─ */
 .safelight {
@@ -277,11 +307,12 @@ video {
 
 /* ── Intro timeline ─────────────────────────────────────────────────────────
    CSS-driven so it plays from the first paint, before any JavaScript runs.
-   First visit: the antarpat drops at 0.95 s and the hero starts 0.35 s later; everything
-   has settled by 2.6 s (1.45 s on return visits).
+   First visit: the wordmark is drawn by 0.42 s, the antarpat drops at 0.45 s and is gone
+   by 0.95 s; the hero starts at 0.7 s, the develop overlapping the drop, and the side
+   prints follow it by 0.1 s. Everything has settled by 1.8 s (1.25 s on return visits).
    Return visits (html.seen) and skips (html.skip) start the hero at once. */
 :root {
-  --intro: 1.3s;
+  --intro: 0.7s;
 }
 html.seen,
 html.skip {
@@ -340,31 +371,43 @@ html.skip {
 
 @media (prefers-reduced-motion: no-preference) {
   [data-intro="char"] {
-    animation: sbk-rise 0.95s var(--ease-out-expo) both;
-    animation-delay: calc(var(--intro) + 0.12s + var(--i, 0) * 30ms);
+    animation: sbk-rise 0.85s var(--ease-out-expo) both;
+    animation-delay: calc(var(--intro) + 0.08s + var(--i, 0) * 28ms);
   }
   [data-intro="side"] {
-    animation: sbk-clip-up 0.9s var(--ease-out-expo) both;
-    animation-delay: calc(var(--intro) + 0.28s + var(--i, 0) * 100ms);
+    animation: sbk-clip-up 0.8s var(--ease-out-expo) both;
+    animation-delay: calc(var(--intro) + 0.1s + var(--i, 0) * 60ms);
   }
   [data-intro="fade"] {
-    animation: sbk-fade-up 0.5s var(--ease-out-quint) both;
-    animation-delay: calc(var(--intro) + 0.62s + var(--i, 0) * 45ms);
+    animation: sbk-fade-up 0.45s var(--ease-out-quint) both;
+    animation-delay: calc(var(--intro) + 0.45s + var(--i, 0) * 40ms);
   }
   [data-intro="develop"] {
-    animation: sbk-develop 1.25s var(--ease-out-expo) both;
+    animation: sbk-develop 1.05s var(--ease-out-expo) both;
     animation-delay: var(--intro);
   }
   [data-preloader] {
-    animation: sbk-cloth 0.75s var(--ease-in-out-quart) 0.95s both;
+    animation: sbk-cloth 0.5s var(--ease-in-out-quart) 0.45s both;
   }
   html.skip [data-preloader] {
     animation-delay: 0s;
     animation-duration: 0.45s;
   }
   [data-preloader] [data-line] {
-    animation: sbk-wipe 0.6s var(--ease-out-quint) both;
-    animation-delay: calc(var(--i, 0) * 120ms);
+    animation: sbk-wipe 0.35s var(--ease-out-quint) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+}
+
+/* ── Hero stage (desktop) ───────────────────────────────────────────────────
+   The stage is the screen less the top padding (7rem), the CTA row (the two-line
+   Marathi caption, 3.2rem) and the bottom padding (3rem), never under 30rem. The centre
+   print is 4:5 and sits at -46% from the middle, so 70% of the stage's height is the
+   widest it can be and still clear the CTA row. Container query units would say this
+   directly, but cqh reads 0 in Chrome for this flex-sized stage. ─────────────────── */
+@media (min-width: 64rem) {
+  #top {
+    --print: min(34vw, 520px, max(21rem, (100svh - 13.2rem) * 0.7));
   }
 }
 
@@ -383,7 +426,7 @@ html.skip {
 }
 #story { --cis: 350px; }
 #stories { --cis: calc(100svh - 9rem); }
-#services { --cis: 1220px; }
+#services { --cis: 1195px; }
 #films { --cis: 480px; }
 #about { --cis: 920px; }
 #process { --cis: 1000px; }
@@ -394,7 +437,7 @@ body > footer { --cis: 920px; }
 @media (min-width: 1024px) {
   #story { --cis: 475px; }
   #stories { --cis: calc(100svh - 7.25rem); }
-  #services { --cis: 1250px; }
+  #services { --cis: 1035px; }
   #films { --cis: 650px; }
   #about { --cis: 690px; }
   #process { --cis: 1000px; }
@@ -436,10 +479,19 @@ body > footer { --cis: 920px; }
    which put all eight rows in one 150 ms frame (4x CPU) a few swipes into the page. Each
    row's head (numeral, title, line) now renders as it comes near; closed panels skip
    layout on their own (Services.tsx). Paint is contained to the head, so the control
-   laid over it draws its focus ring inside. ──────────────────────────────────────── */
+   laid over it draws its focus ring inside. The placeholder is the head's content box,
+   its padding comes on top (measured: 61 to 114 px at 390 wide, 40 to 53 px at 1280).
+   A jump past the section renders every row first (data-passed, set by prepareJump in
+   src/lib/motion.ts), so the landing is planned on real heights. ─────────────────── */
 #services [data-head] {
   content-visibility: auto;
-  contain-intrinsic-size: auto 8.75rem;
+  contain-intrinsic-size: auto 5.75rem;
+}
+@media (min-width: 64rem) {
+  #services [data-head] { contain-intrinsic-size: auto 3rem; }
+}
+#services[data-passed] [data-head] {
+  content-visibility: visible;
 }
 #services [data-head] > :is(button, a):focus-visible {
   outline-offset: -5px;

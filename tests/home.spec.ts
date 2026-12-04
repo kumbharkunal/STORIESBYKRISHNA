@@ -115,6 +115,32 @@ test("desktop nav anchors land on their sections", async ({ page }, info) => {
   }
 });
 
+// A first jump past Services, whose rows hold placeholder heights until they render. The
+// phone case makes the menu's tap the first interaction, which is also what loads Lenis.
+test("first menu tap, then a jump past Services, lands on its section", async ({ page }, info) => {
+  test.skip(!isMobile(info.project.name), "phones only");
+  await page.addInitScript(() => sessionStorage.setItem("sbk-seen", "1"));
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /open menu/i }).click();
+  await page.waitForTimeout(900);
+  await page.locator("#mobile-menu").getByRole("link", { name: "Films", exact: true }).click();
+  // The page stays put while the menu closes (about 0.65 s), then scrolls.
+  await page.waitForTimeout(150);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.waitForTimeout(2500);
+  const top = await page.evaluate(() => document.getElementById("films")!.getBoundingClientRect().top);
+  expect(Math.abs(top - 16)).toBeLessThan(40);
+});
+
+test("first desktop jump past Services lands on its section", async ({ page }, info) => {
+  test.skip(isMobile(info.project.name), "desktop only");
+  await open(page);
+  await page.locator("header").getByRole("link", { name: "Films", exact: true }).click();
+  await page.waitForTimeout(2600);
+  const top = await page.evaluate(() => document.getElementById("films")!.getBoundingClientRect().top);
+  expect(Math.abs(top - 16)).toBeLessThan(40);
+});
+
 test("inquiry form builds the right WhatsApp URL", async ({ page }) => {
   await open(page);
   await page.evaluate(() => {
@@ -131,8 +157,8 @@ test("inquiry form builds the right WhatsApp URL", async ({ page }) => {
   await expect(form.getByRole("alert").first()).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { __opened?: string }).__opened)).toBeUndefined();
 
-  await form.getByLabel("Your name *").fill("Asha");
-  await form.getByLabel("Mobile number *").fill("98765 43210");
+  await form.getByLabel("Your name").fill("Asha");
+  await form.getByLabel("Mobile number").fill("98765 43210");
   await form.getByLabel("Event").selectOption("Wedding");
   await form.getByLabel("Date (optional)").fill("2027-02-12");
   await form.getByLabel("City or venue").fill("Wani");

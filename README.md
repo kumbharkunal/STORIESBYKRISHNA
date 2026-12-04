@@ -91,7 +91,7 @@ Keep the `name` the same and nothing else needs to change. The film loops in `pu
 1. Work through the TODO(client) list below with the studio.
 2. Swap in the studio's original high-resolution photos and films.
 3. Set `flags.indexable` to `true` in `src/content/site.ts`. That drops `noindex` from the page's metadata.
-4. Buy the font licences or download the studio's own copies (see Licences).
+4. Have the studio download its own copies of Zodiak and Satoshi from Fontshare (free under the ITF licence; see Licences).
 
 ## TODO(client)
 

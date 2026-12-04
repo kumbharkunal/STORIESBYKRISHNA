@@ -102,11 +102,15 @@ export const marathiLine = {
 
 export const copy = {
   hero: {
-    dateline: "Wedding & pre-wedding photography and films · Maharashtra, India",
+    /** Two lines: what they do, then where. */
+    dateline: ["Wedding & pre-wedding photography and films", "Maharashtra, India"],
     title: "Stories",
     byline: "by Krishna Ghodmare",
     primaryCta: "Book your date",
     secondaryCta: "View stories",
+    /** The phone hero's print cycle (WCAG 2.2.2). */
+    pause: "Pause photos",
+    play: "Play photos",
   },
   manifesto: {
     // TODO(client): tone check. The antarpat is the cloth held between the couple

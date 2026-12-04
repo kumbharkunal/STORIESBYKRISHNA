@@ -14,9 +14,12 @@ const sizes: Record<Size, string> = {
   nav: "min-h-[42px] px-4 text-[0.9rem]",
 };
 
-// Contrast at rest and filled: bone on sindoor 6.4:1, ink on bone 16.8:1, bone on ink 16.8:1.
+// Contrast at rest and filled: bone on sindoor 6.4:1 (and sindoor on bone filled), ink on
+// bone 16.8:1, bone on ink 16.8:1. Every variant answers hover the same way: a print rises.
+// The solid variant has no border of its own, so forced colours (which repaint backgrounds)
+// would leave a bare label: it gets one there.
 const variants: Record<Variant, { rest: string; fill: string; label: string }> = {
-  solid: { rest: "bg-sindoor text-bone", fill: "bg-[#7d1714]", label: "" },
+  solid: { rest: "bg-sindoor text-bone forced-colors:border", fill: "bg-bone", label: "group-hover:text-sindoor" },
   outline: { rest: "border border-bone/35 text-bone hover:border-bone", fill: "bg-bone", label: "group-hover:text-ink" },
   paper: { rest: "border border-ink/25 text-ink hover:border-ink", fill: "bg-ink", label: "group-hover:text-bone" },
 };

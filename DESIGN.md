@@ -47,7 +47,7 @@ The site borrows two things from the client. Their logo is already a title card 
 
 | Section | Job |
 |---|---|
-| Preloader | First visit only. Title card, then the antarpat drops at 0.95 s (CSS, no counter) |
+| Preloader | First visit only. Title card, then the antarpat drops at 0.45 s and is gone by 0.95 s (CSS, no counter) |
 | Hero | Three prints and the "Stories" masthead, in the studio's own overlay style; book a date |
 | १ The Promise | One paragraph on what the studio does; words brighten as you read |
 | २ Stories | Eight couples from their posts, names set over the photo, each linking to the post |
@@ -125,9 +125,9 @@ None of them comes from a mood board; each maps to the concept or the client's o
 - **Grid:** 12 columns from 1024 px, 4 below; gutters `clamp(1rem,3vw,2.5rem)`; content max 1440 px; sections padded `--spacing-section` (`clamp(4rem,8vw,8.5rem)`).
 - **Image width:** each photograph renders at ≤ ~560 CSS px on desktop, because Instagram masters are 1080–1440 px wide (a few are larger).
 - **Scroll stages:**
-  - The hero is 100svh.
+  - The hero is 100svh. On desktop the centre print is the smallest of 34vw, 520 px and 70% of the stage's height (`--print`), so short laptops still show the CTA row. The masthead hangs from that print: the i's dot sits 1 rem below the bride's chin.
   - Stories is held with CSS sticky while a runway scrolls past, and its track scrubs sideways. The runway is sized in CSS to the track's travel.
-  - Process cards stack with CSS sticky, each 1.1 rem lower than the last.
+  - Process cards stack with CSS sticky, each 1.1 rem lower than the last. They run darkroom to daylight: a safelight-red first card, the developer's amber, then a paper print (bone, ink text, sindoor numeral) for Delivery.
 
 ## Elevation & Depth
 
@@ -146,7 +146,7 @@ No drop shadows on content. Depth comes from ink ↔ bone scene changes, the pho
   - Glass pill with links and an active indicator: one highlight layer windowed with clip-path, measured from each link's `li` in `useLayoutEffect`. It follows the pointer or focus, then returns to the chapter in view.
   - Hides on scroll down and returns on scroll up; focusing anything inside it brings it back.
   - On phones, the menu button morphs into a cross (CSS) and the sheet grows out of the pill (clip-path, GSAP).
-- **Preloader:** the sindoor antarpat with a zari border, the wordmark and one caption, lowered at 0.95 s to reveal the hero. No counter. Pure CSS: it plays before any JavaScript runs. First visit only; the 404 marks the visit as seen.
+- **Preloader:** the sindoor antarpat with a zari border, the wordmark and one caption, lowered at 0.45 s (gone by 0.95 s) to reveal the hero. No counter. Pure CSS: it plays before any JavaScript runs. First visit only; the 404 marks the visit as seen.
 - **DevelopImage:** the colour photo is always painted. A safelight copy sits on top, and a CSS fade develops it. On capable desktops the OGL shader (lazy) takes over if it is ready before the fade starts.
 - **ChapterHeading:** a Devanagari numeral inline with the heading, १–९ in page order (every section is a chapter). There is never a kicker label above a heading.
 - **Button:** solid (sindoor), outline (bone hairline) or paper (on bone). On hover a fill rises from the bottom like a print in the developer tray and the label inverts. Transform only; under reduced motion the fill fades in.
@@ -176,7 +176,7 @@ No drop shadows on content. Depth comes from ink ↔ bone scene changes, the pho
 ## Motion
 
 - **Engines:**
-  - **CSS** plays the whole intro from the first paint: cloth, title characters, side prints, fades and the develop. Every delay is keyed to `--intro`: 1.3 s on a first visit, 0.15 s on return visits or after a skip. CSS also handles hovers, press states, the menu icon and the nav indicator.
+  - **CSS** plays the whole intro from the first paint: cloth, title characters, side prints, fades and the develop. Every delay is keyed to `--intro`: 0.7 s on a first visit, 0.15 s on return visits or after a skip; the side prints follow the develop by 0.1 s, and everything has settled 1.8 s after the first paint (1.25 s on return). CSS also handles hovers, press states, the menu icon and the nav indicator.
   - **GSAP** (core and ScrollTrigger only) owns every scroll-linked effect, the menu sheet, the marquee and the phone print cycle.
     - No SplitText: the manifesto's words are split on the server.
     - No CustomEase: `src/lib/ease.ts` solves the CSS curves.
@@ -197,14 +197,14 @@ No drop shadows on content. Depth comes from ink ↔ bone scene changes, the pho
 
 | Piece | Desktop (≥ 1024 px, motion OK) | Touch (< 1024 px, motion OK) | Reduced motion |
 |---|---|---|---|
-| Preloader | antarpat drops at 0.95 s (0.8 s); first visit only | same | none |
-| Hero | develop 1.6 s; "Stories" chars rise; side prints clip in; mouse parallax ≤ 12 px; scroll parallax | develop on frame 1; every 5 s the next print wipes up over the last (clip-path, 1.2 s), paused offscreen; scroll parallax | colour photo, everything visible |
+| Preloader | antarpat drops at 0.45 s (0.5 s); first visit only | same | none |
+| Hero | develop 1.05 s; "Stories" chars rise in front of the prints; side prints clip in; mouse parallax ≤ 12 px; scroll parallax | develop on frame 1; every 5 s the next print wipes up over the last (clip-path, 1.2 s), paused offscreen; scroll parallax | colour photo, everything visible |
 | Manifesto | words 0.4 → 1 opacity, scrubbed (0.4 keeps 3.3:1) | same | full opacity |
-| Stories | sticky section on a CSS runway, scrub 1, inner parallax, each print develops from its negative | same, scrub 0.6, 80vw cards | native snap row |
+| Stories | sticky section on a CSS runway, scrub 1, inner parallax; each print develops from its negative as it slides in past the track's right edge, so every card wholly on screen is a print (a feathered wipe, never a crossfade) | same, scrub 0.6, 80vw cards | native snap row |
 | Services | follow print (quickTo 0.6 s), wipe by direction, tilt ≤ 6°, rows dim | accordion `0fr → 1fr` | accordion, no transition theatre |
 | Films | loops play ≥ 50% in view, hover 1.02, "Play" cursor, arrows | loops in view, snap row | posters only |
 | Behind the lens | clip-path reveal + inner scale 1.15 → 1 | same | static |
-| Process | sticky stack, each card 1.1 rem lower, covered card → 0.94 + dim | same | stacked, static |
+| Process | sticky stack, each card 1.1 rem lower, covered card → 0.94 + dim; tones run safelight → amber → paper | same | stacked, static |
 | Gallery | two rows on the ticker, skew ±8° from Lenis velocity, pause button | 26vh rows, skew ±4° | static grid |
 | Cursor and magnetic | fine pointer only | none | none |
 | Menu | n/a | clip-path sheet 0.6 s, links stagger 0.05 s, close at 1.5× | instant open |
@@ -223,7 +223,7 @@ What reaches the screen first, and what waits:
 ## Responsive Behavior
 
 - **Breakpoints:** menu below 768 px; three-print hero from 1024 px.
-- **Sizing:** `100svh` hero; card widths also capped by viewport height so they fit short screens.
+- **Sizing:** `100svh` hero, its centre print and story card widths also capped by viewport height so they fit short screens.
 - **Touch:** 44 px tap targets; 16 px inputs; safe-area insets on the pill and the footer.
 - **Width:** no horizontal overflow from 320 px.
 

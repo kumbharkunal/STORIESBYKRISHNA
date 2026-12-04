@@ -48,7 +48,7 @@ if(P&&P.supportedEntryTypes&&P.supportedEntryTypes.indexOf("largest-contentful-p
 new P(function(_,o){o.disconnect();clearTimeout(t);setTimeout(l,0)}).observe({type:"largest-contentful-paint",buffered:true})}
 else{addEventListener("load",function(){clearTimeout(t);l()})}}}catch(e){document.documentElement.classList.add("fonts-late")}`;
 
-const title = `${brand.fullName} · Wedding photography & films, Maharashtra`;
+const title = `${brand.fullName} · Wedding photos and films, Maharashtra`;
 const description =
   "Wedding and pre-wedding photography and films by Krishna Ghodmare in Maharashtra. Capturing moments that last a lifetime.";
 

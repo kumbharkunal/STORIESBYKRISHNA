@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import clsx from "clsx";
 import { useRef } from "react";
 import { useMotion } from "@/lib/motion";
 import { deva } from "@/lib/numerals";
@@ -13,7 +14,18 @@ import { ChapterHeading } from "@/components/ui/ChapterHeading";
  * (cheap, no extra pins). Each card sticks a little lower than the last, so the steps
  * already read stay visible as a pile of edges. GSAP only scrubs the covered card
  * down to 0.94 and dims it.
+ *
+ * Darkroom to daylight: the cards go from the safelight (the first message) through the
+ * amber of the developer to the finished print on paper (delivery), the same arc as the
+ * hero's develop. Bone text reads at 10:1 or more on every dark tone; the paper card
+ * takes ink text and a sindoor numeral (haldi fails on bone).
  */
+const TONES = [
+  "border-sindoor/30 bg-[#1a0f0d] bg-[radial-gradient(130%_100%_at_0%_0%,rgb(163_32_28/0.38),transparent_70%)]",
+  "border-sindoor/20 bg-[#1c120e] bg-[radial-gradient(130%_100%_at_0%_0%,rgb(163_32_28/0.2),transparent_70%)]",
+  "border-haldi/25 bg-[#21170f] bg-[radial-gradient(130%_100%_at_0%_0%,rgb(201_161_90/0.2),transparent_70%)]",
+  "paper border-ink/10",
+];
 export function Process({ img }: { img: ImageMap }) {
   const images = img as Record<string, SiteImage>;
   const root = useRef<HTMLElement>(null);
@@ -28,8 +40,9 @@ export function Process({ img }: { img: ImageMap }) {
         if (!next) return;
         const st = { trigger: next, start: "top bottom", end: "top 25%", scrub: true };
         gsap.to(panel.querySelector("[data-card]"), { scale: 0.94, ease: "none", scrollTrigger: st });
-        // Dim with an overlay so the card stays opaque and never shows the one beneath.
-        gsap.to(panel.querySelector("[data-dim]"), { opacity: 0.6, ease: "none", scrollTrigger: { ...st } });
+        // Dim with an overlay so the card stays opaque and never shows the one beneath. At
+        // 0.35 the covered card's body text still reads at 5.2:1 (0.6 took it to 2.6:1).
+        gsap.to(panel.querySelector("[data-dim]"), { opacity: 0.35, ease: "none", scrollTrigger: { ...st } });
       });
     });
   });
@@ -39,7 +52,10 @@ export function Process({ img }: { img: ImageMap }) {
       <div className="mx-auto max-w-[1440px]">
         <ChapterHeading id="process-title" chapter={chapterOf("process")} />
         <ol className="mt-10 lg:mt-14">
-          {copy.process.steps.map((step, i) => (
+          {copy.process.steps.map((step, i, all) => {
+            const tone = Math.round((i / Math.max(1, all.length - 1)) * (TONES.length - 1));
+            const paper = tone === TONES.length - 1;
+            return (
             <li
               key={step.title}
               data-panel
@@ -48,7 +64,10 @@ export function Process({ img }: { img: ImageMap }) {
             >
               <div
                 data-card
-                className="relative grid origin-top gap-x-10 gap-y-4 overflow-hidden border border-line bg-ink-2 px-[clamp(1.25rem,4vw,4rem)] py-[clamp(1.5rem,3.2vw,3.25rem)] lg:grid-cols-[minmax(0,6rem)_minmax(0,1fr)_minmax(0,1fr)] lg:items-baseline"
+                className={clsx(
+                  "relative grid origin-top gap-x-10 gap-y-4 overflow-hidden border px-[clamp(1.25rem,4vw,4rem)] py-[clamp(1.5rem,3.2vw,3.25rem)] lg:grid-cols-[minmax(0,6rem)_minmax(0,1fr)_minmax(0,1fr)] lg:items-baseline",
+                  TONES[tone],
+                )}
               >
                 {i === 1 && flatlay ? (
                   <Image
@@ -60,15 +79,22 @@ export function Process({ img }: { img: ImageMap }) {
                     className="pointer-events-none object-cover opacity-[0.16]"
                   />
                 ) : null}
-                <span lang="mr" aria-hidden className="relative text-[clamp(2.75rem,6vw,5rem)] leading-none text-haldi">
+                <span
+                  lang="mr"
+                  aria-hidden
+                  className={clsx("relative text-[clamp(2.75rem,6vw,5rem)] leading-none", paper ? "text-sindoor" : "text-haldi")}
+                >
                   {deva(i + 1)}
                 </span>
                 <h3 className="display relative text-h1 font-[240]">{step.title}</h3>
-                <p className="relative max-w-[40ch] text-lead text-bone/85 lg:justify-self-end">{step.body}</p>
+                <p className={clsx("relative max-w-[40ch] text-lead lg:justify-self-end", paper ? "text-ink/75" : "text-bone/85")}>
+                  {step.body}
+                </p>
                 <div data-dim aria-hidden className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
               </div>
             </li>
-          ))}
+            );
+          })}
         </ol>
       </div>
     </section>

@@ -3,10 +3,12 @@
 import { useRef } from "react";
 import { useMotion } from "@/lib/motion";
 
+const CONTROLS = "a, button, input, select, textarea, label, summary, [role='button']";
+
 /**
  * Desktop, fine pointer only. A small dot follows the pointer and grows into a ring
- * labelled from [data-cursor] over media. Transform and opacity only.
- * The native cursor always stays visible.
+ * labelled from [data-cursor] over media; over other controls it steps aside.
+ * Transform and opacity only. The native cursor always stays visible.
  */
 export default function CursorFollower() {
   const root = useRef<HTMLDivElement>(null);
@@ -30,12 +32,15 @@ export default function CursorFollower() {
         x(e.clientX);
         y(e.clientY);
         gsap.to(el, { autoAlpha: 1, duration: 0.2, overwrite: "auto" });
-        const target = (e.target as Element | null)?.closest?.("[data-cursor]") as HTMLElement | null;
-        const next = target?.dataset.cursor ?? null;
+        const t = e.target as Element | null;
+        const labelled = t?.closest?.("[data-cursor]") as HTMLElement | null;
+        // A label from [data-cursor] grows the ring; over any other control the dot steps
+        // aside (""), so it never sits on a button's text: the control's own hover answers.
+        const next = labelled ? (labelled.dataset.cursor ?? "") : t?.closest?.(CONTROLS) ? "" : null;
         if (next === current) return;
         current = next;
         if (next) label.textContent = next;
-        gsap.to(fill, { scale: next ? 0 : 0.105, duration: 0.3, ease: "outQuint" });
+        gsap.to(fill, { scale: next === null ? 0.105 : 0, duration: 0.3, ease: "outQuint" });
         gsap.to(ring, { scale: next ? 1 : 0.6, autoAlpha: next ? 1 : 0, duration: 0.4, ease: "outQuint" });
         gsap.to(label, { autoAlpha: next ? 1 : 0, duration: 0.25 });
       };

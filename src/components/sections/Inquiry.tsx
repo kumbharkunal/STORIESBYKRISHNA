@@ -42,8 +42,13 @@ export function Inquiry({ img }: { img: ImageMap }) {
     window.open(whatsappUrl(buildInquiryText(data)), "_blank", "noopener,noreferrer");
   }
 
+  // Field borders at bone/40 read 3.3:1 against the field (the hairline token, 1.4:1, was
+  // too faint to find the fields by: WCAG 1.4.11). The ring keys on :focus-within: Chrome
+  // focuses a date field's inner parts, and coming back to it with Shift+Tab neither
+  // :focus nor :focus-visible matched, so it showed no ring. Only the border transitions
+  // (a transitioned outline colour started from the text colour).
   const field =
-    "mt-2 block w-full rounded-[14px] border border-line bg-ink-2/80 px-4 py-3 text-bone placeholder:text-smoke/70 transition-colors focus:border-haldi/70 focus:outline-none focus-visible:outline-2 focus-visible:outline-haldi";
+    "mt-2 block w-full rounded-[14px] border border-bone/40 bg-ink-2/80 px-4 py-3 text-bone placeholder:text-smoke/70 transition-[border-color] duration-150 focus-within:border-haldi/70 focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-haldi";
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="grain relative isolate overflow-clip px-gutter py-section">
@@ -68,40 +73,50 @@ export function Inquiry({ img }: { img: ImageMap }) {
           <p className="mt-4 text-lead text-bone/85">{copy.inquiry.lead}</p>
 
           <form noValidate onSubmit={onSubmit} className="mt-10 grid gap-5 sm:grid-cols-2" aria-describedby={`${uid}-note`}>
-            <label className="sm:col-span-1">
-              <span className="text-sm text-bone/85">Your name *</span>
-              <input
-                name="name"
-                autoComplete="name"
-                required
-                aria-invalid={!!errors.name}
-                aria-describedby={errors.name ? `${uid}-name-err` : undefined}
-                className={field}
-              />
+            {/* Errors sit outside the labels, so a field's name is only its label (the error
+                is its description); the asterisk is visual, `required` says it to AT. */}
+            <div>
+              <label className="block">
+                <span className="text-sm text-bone/85">
+                  Your name <span aria-hidden>*</span>
+                </span>
+                <input
+                  name="name"
+                  autoComplete="name"
+                  required
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? `${uid}-name-err` : undefined}
+                  className={field}
+                />
+              </label>
               {errors.name && (
                 <span id={`${uid}-name-err`} role="alert" className="mt-1 block text-sm text-sindoor-soft">
                   {errors.name}
                 </span>
               )}
-            </label>
-            <label className="sm:col-span-1">
-              <span className="text-sm text-bone/85">Mobile number *</span>
-              <input
-                name="phone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                required
-                aria-invalid={!!errors.phone}
-                aria-describedby={errors.phone ? `${uid}-phone-err` : undefined}
-                className={field}
-              />
+            </div>
+            <div>
+              <label className="block">
+                <span className="text-sm text-bone/85">
+                  Mobile number <span aria-hidden>*</span>
+                </span>
+                <input
+                  name="phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  required
+                  aria-invalid={!!errors.phone}
+                  aria-describedby={errors.phone ? `${uid}-phone-err` : undefined}
+                  className={field}
+                />
+              </label>
               {errors.phone && (
                 <span id={`${uid}-phone-err`} role="alert" className="mt-1 block text-sm text-sindoor-soft">
                   {errors.phone}
                 </span>
               )}
-            </label>
+            </div>
             <label>
               <span className="text-sm text-bone/85">Event</span>
               <span className="relative block">

@@ -17,8 +17,9 @@ export const MobileMenu = forwardRef<
     <div
       ref={ref}
       id={id}
+      // No aria-modal: the close button lives in the pill, outside this sheet, and
+      // aria-modal would hide it from screen readers. main and footer are inert instead.
       role="dialog"
-      aria-modal="true"
       aria-label="Menu"
       className="invisible fixed inset-2 z-(--z-menu) flex flex-col overflow-hidden rounded-[28px] md:hidden"
       onClick={(e) => {
@@ -59,7 +60,7 @@ export const MobileMenu = forwardRef<
           href={whatsappLink("Hi Stories By Krishna! I'd like to check your availability.")}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center rounded-full bg-sindoor px-5 text-[0.95rem] font-medium text-bone active:scale-[0.97]"
+          className="inline-flex min-h-11 items-center rounded-full bg-sindoor px-5 text-[0.95rem] font-medium text-bone active:scale-[0.97] forced-colors:border"
         >
           Book a date
         </a>

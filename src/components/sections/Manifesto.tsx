@@ -65,10 +65,10 @@ export function Manifesto({ img }: { img: ImageMap }) {
             <Image
               src={pill.src}
               alt=""
-              fill
-              sizes="160px"
+              width={160}
+              height={76}
               style={{ backgroundColor: pill.tone }}
-              className="object-cover"
+              className="absolute inset-0 h-full w-full object-cover"
             />
           </span>{" "}
           <Words text={after} />

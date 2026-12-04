@@ -29,10 +29,9 @@ export default function NotFound() {
         Skip to content
       </a>
       <header className="fixed inset-x-0 top-[max(12px,env(safe-area-inset-top))] z-(--z-nav) flex justify-center px-3">
-        <nav
-          aria-label="Site"
-          className="glass flex w-[min(720px,100%)] items-center justify-between gap-4 rounded-full border border-line py-1.5 pr-1.5 pl-5"
-        >
+        {/* Sized to its two controls: the home pill's width with its links taken out was
+            mostly empty glass. */}
+        <nav aria-label="Site" className="glass flex items-center gap-8 rounded-full border border-line py-1.5 pr-1.5 pl-5">
           <Link href="/" className="link-line inline-flex min-h-11 items-center [--line-at:6px]">
             <Wordmark decorative className="h-[24px] w-auto text-bone" />
             <span className="sr-only">{brand.name}, home</span>
@@ -52,7 +51,8 @@ export default function NotFound() {
         <Image src={dark.src} alt="" fill sizes="100vw" aria-hidden className="-z-10 object-cover opacity-40" />
         <div className="absolute inset-0 -z-10 bg-ink/60" aria-hidden />
         <div>
-          <p className="text-lg text-sindoor-soft">
+          {/* The page's numeral, set like the chapter numerals (haldi, 8.3:1 on ink). */}
+          <p className="text-[clamp(2.75rem,6vw,4.5rem)] leading-none text-haldi">
             <span lang="mr" aria-hidden>
               ४०४
             </span>

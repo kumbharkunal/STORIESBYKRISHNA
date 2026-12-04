@@ -41,6 +41,7 @@ export function GalleryWall({ img }: { img: ImageMap }) {
         const maxSkew = desktop ? 8 : 4;
         let visible = false;
         let hover = false;
+        let focused = false;
         const offsets = rows.map(() => 0);
         const speed = desktop ? 40 : 28; // px per second
 
@@ -57,7 +58,7 @@ export function GalleryWall({ img }: { img: ImageMap }) {
           if (!visible) return;
           const v = getLenis()?.velocity ?? 0;
           skewers.forEach((s) => s(gsap.utils.clamp(-maxSkew, maxSkew, v * 0.35)));
-          if (hover || pausedRef.current) return;
+          if (hover || focused || pausedRef.current) return;
           rows.forEach((row, i) => {
             if (!loops[i]) return;
             const dir = i % 2 === 0 ? -1 : 1;
@@ -74,12 +75,39 @@ export function GalleryWall({ img }: { img: ImageMap }) {
         section.addEventListener("pointerenter", enter);
         section.addEventListener("pointerleave", leave);
 
+        // Keyboard: a photo that takes focus holds the wall, and its row slides (0.45 s) until
+        // the photo and its focus ring are on screen, 24 px in from the edge where the row
+        // allows (WCAG 2.4.7, 2.4.11). The wall moves on once focus leaves the rows.
+        const onFocusIn = (e: FocusEvent) => {
+          const tile = (e.target as HTMLElement).closest<HTMLElement>("[data-row] > button");
+          const i = tile ? rows.findIndex((r) => r.contains(tile)) : -1;
+          if (!tile || i < 0) return;
+          focused = true;
+          const row = rows[i];
+          const w = row.parentElement!.clientWidth;
+          const local = tile.getBoundingClientRect().left - row.getBoundingClientRect().left;
+          const m = 24;
+          const x = offsets[i];
+          const to = Math.min(0, Math.max(-loops[i], Math.min(w - m - tile.offsetWidth - local, Math.max(m - local, x))));
+          if (Math.abs(to - x) < 1) return;
+          offsets[i] = to;
+          gsap.to(row, { x: to, duration: 0.45, ease: "outQuint", overwrite: "auto" });
+        };
+        const onFocusOut = (e: FocusEvent) => {
+          const next = e.relatedTarget as HTMLElement | null;
+          if (!next?.closest("[data-row]")) focused = false;
+        };
+        section.addEventListener("focusin", onFocusIn);
+        section.addEventListener("focusout", onFocusOut);
+
         return () => {
           gsap.ticker.remove(tick);
           io.disconnect();
           ro.disconnect();
           section.removeEventListener("pointerenter", enter);
           section.removeEventListener("pointerleave", leave);
+          section.removeEventListener("focusin", onFocusIn);
+          section.removeEventListener("focusout", onFocusOut);
         };
       });
     }
@@ -87,8 +115,10 @@ export function GalleryWall({ img }: { img: ImageMap }) {
 
   const items: LightboxItem[] = ALL.map((id) => ({ image: images[id], caption: meta[id] ?? "" }));
 
+  // overflow-clip, not hidden: a hidden box can still be scrolled by focus, which would
+  // shift the row under the marquee's own offset. The padding leaves room for focus rings.
   const row = (ids: ImageId[], key: string) => (
-    <div className="overflow-hidden">
+    <div className="-my-1.5 overflow-clip py-1.5">
       <div data-row className="flex w-max gap-3 will-change-transform motion-reduce:w-auto motion-reduce:flex-wrap lg:gap-4">
         {[...ids, ...ids].map((id, k) => {
           const img = images[id];
@@ -129,7 +159,6 @@ export function GalleryWall({ img }: { img: ImageMap }) {
           variant="outline"
           size="sm"
           onClick={() => setPaused((p) => !p)}
-          aria-pressed={paused}
           className="motion-reduce:hidden"
         >
           {paused ? <Play aria-hidden weight="light" className="size-4" /> : <Pause aria-hidden weight="light" className="size-4" />}

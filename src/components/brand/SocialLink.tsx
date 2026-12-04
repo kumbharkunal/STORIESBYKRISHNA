@@ -27,8 +27,14 @@ export function SocialLink({
         className,
       )}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={icon} alt="" width={20} height={20} className="size-5" loading="lazy" decoding="async" />
+      {/* A light contrast theme paints the canvas light, where a logo drawn for dark
+          backgrounds (Threads) disappears: there the brand's own light variant is used. */}
+      <picture>
+        {!onLight && social.iconOnLight ? (
+          <source media="(forced-colors: active) and (prefers-color-scheme: light)" srcSet={social.iconOnLight} />
+        ) : null}
+        <img src={icon} alt="" width={20} height={20} className="size-5" loading="lazy" decoding="async" />
+      </picture>
     </a>
   );
 }

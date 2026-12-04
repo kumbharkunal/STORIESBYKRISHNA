@@ -111,15 +111,18 @@ function watchSections() {
 /**
  * Before a jump to `target` (menu, nav link, anchor): lift every deferred section above it,
  * and its own, right now, so its position is final when the scroll is planned, and queue
- * their setups. One longer task at the moment someone asks to jump, instead of a landing
- * that misses by whatever the placeholders were off.
+ * their setups. The sections it passes over also render the rows that otherwise wait until
+ * they come near (data-passed, see globals.css). One longer task at the moment someone asks
+ * to jump, instead of a landing that misses by whatever the placeholders were off.
  */
 export function prepareJump(target: Element) {
   const section = target.closest(SECTIONS);
   if (!section) return;
   const all = [...document.querySelectorAll<HTMLElement>(SECTIONS)];
-  for (const s of all.slice(0, all.indexOf(section as HTMLElement) + 1))
+  for (const s of all.slice(0, all.indexOf(section as HTMLElement) + 1)) {
     if (s.matches(DEFERRED) && s.dataset.live === undefined) s.dataset.live = "";
+    if (s !== section) s.dataset.passed = "";
+  }
   start(section);
 }
 

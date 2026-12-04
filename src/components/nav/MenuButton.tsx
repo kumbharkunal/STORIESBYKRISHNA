@@ -6,7 +6,10 @@ import { forwardRef } from "react";
 /** Two lines that morph into a cross (CSS transforms, 0.35 s). */
 export const MenuButton = forwardRef<HTMLButtonElement, { open: boolean; onClick: () => void; controls: string }>(
   function MenuButton({ open, onClick, controls }, ref) {
-    const line = "absolute left-0 block h-px w-6 bg-bone transition-transform duration-[350ms] ease-(--ease-out-quint)";
+    // In forced colours a background is repainted as the canvas, so the lines take the
+    // system's button-text colour instead.
+    const line =
+      "absolute left-0 block h-px w-6 bg-bone transition-transform duration-[350ms] ease-(--ease-out-quint) forced-colors:bg-[ButtonText] forced-colors:forced-color-adjust-none";
     return (
       <button
         ref={ref}

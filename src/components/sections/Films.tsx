@@ -28,13 +28,22 @@ export function Films({ img }: { img: ImageMap }) {
     const section = root.current;
     if (!section || reduce) return;
     const videos = Array.from(section.querySelectorAll<HTMLVideoElement>("video"));
+    // A loop starts only once its film has stayed half in view for a moment, so scrolling
+    // past the row never wakes the video decoders.
+    const timers = new Map<HTMLVideoElement, number>();
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
           const v = e.target as HTMLVideoElement;
+          window.clearTimeout(timers.get(v));
           if (e.isIntersecting && e.intersectionRatio >= 0.5 && !paused) {
-            if (v.preload === "none") v.preload = "auto";
-            v.play().catch(() => undefined);
+            timers.set(
+              v,
+              window.setTimeout(() => {
+                if (v.preload === "none") v.preload = "auto";
+                v.play().catch(() => undefined);
+              }, 600),
+            );
           } else v.pause();
         });
       },
@@ -42,7 +51,10 @@ export function Films({ img }: { img: ImageMap }) {
     );
     videos.forEach((v) => io.observe(v));
     if (paused) videos.forEach((v) => v.pause());
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      timers.forEach((t) => window.clearTimeout(t));
+    };
   }, [paused, reduce]);
 
   // Which ends of the row are reached, so the arrows can say there is nothing further.
@@ -76,6 +88,22 @@ export function Films({ img }: { img: ImageMap }) {
     ul.scrollBy({ left: dir * (card.offsetWidth + gap), behavior: reduce ? "auto" : "smooth" });
   };
 
+  // Keyboard: mandatory snapping pulled the row back after the browser's own focus scroll,
+  // leaving a focused film mostly off screen. A film that takes focus outside the row's
+  // view is brought to its snap position (WCAG 2.4.11).
+  const reveal = (e: React.FocusEvent<HTMLUListElement>) => {
+    const ul = row.current;
+    const li = (e.target as HTMLElement).closest("li");
+    if (!ul || !li) return;
+    requestAnimationFrame(() => {
+      const r = li.getBoundingClientRect();
+      const u = ul.getBoundingClientRect();
+      if (r.left >= u.left && r.right <= u.right) return;
+      const pad = parseFloat(getComputedStyle(ul).scrollPaddingLeft) || 0;
+      ul.scrollBy({ left: r.left - u.left - pad, behavior: reduce ? "auto" : "smooth" });
+    });
+  };
+
   return (
     <section ref={root} id="films" aria-labelledby="films-title" className="relative overflow-clip py-section">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-4 px-gutter">
@@ -85,7 +113,8 @@ export function Films({ img }: { img: ImageMap }) {
         </div>
         <div className="flex items-center gap-2">
           {!reduce && (
-            <Button type="button" variant="outline" size="sm" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
+            // The label names the action (Pause / Play), so no aria-pressed on top of it.
+            <Button type="button" variant="outline" size="sm" onClick={() => setPaused((p) => !p)}>
               {paused ? <Play aria-hidden weight="light" className="size-4" /> : <Pause aria-hidden weight="light" className="size-4" />}
               {paused ? "Play films" : "Pause films"}
             </Button>
@@ -111,6 +140,7 @@ export function Films({ img }: { img: ImageMap }) {
 
       <ul
         ref={row}
+        onFocus={reveal}
         className="mt-10 flex snap-x snap-mandatory scroll-px-gutter gap-[clamp(1rem,2vw,2rem)] overflow-x-auto overscroll-x-contain px-gutter pb-4 [scrollbar-width:none] lg:mt-14 [&::-webkit-scrollbar]:hidden"
         data-lenis-prevent-horizontal
       >

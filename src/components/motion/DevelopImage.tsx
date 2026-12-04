@@ -61,7 +61,7 @@ export function DevelopImage({ image, sizes, className }: Props) {
         cp.style.animation = "none";
         cp.style.visibility = "hidden";
         cv.style.opacity = "1";
-        stop = api.play(1250, () => {
+        stop = api.play(1050, () => {
           api.dispose();
           cv.remove();
         });

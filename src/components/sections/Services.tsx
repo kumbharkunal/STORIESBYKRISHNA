@@ -118,9 +118,6 @@ export function Services({ img }: { img: ImageMap }) {
       <div className="mx-auto max-w-[1440px]">
         <ChapterHeading id="services-title" chapter={chapterOf("services")} />
 
-        <span id="services-ask" hidden>
-          Ask about this on WhatsApp (opens in a new tab)
-        </span>
         <ul data-list className="mt-12 border-t border-line lg:mt-16">
           {services.map((s, i) => {
             const img = s.image ? images[s.image] : null;
@@ -129,14 +126,16 @@ export function Services({ img }: { img: ImageMap }) {
             return (
               <li key={s.title} data-row className="border-b border-line">
                 {/* The row's words are rendered once. The control for each layout lies over
-                    them and takes its name from them: a toggle on phones, a link on desktop. */}
-                <div data-head className="relative grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-4 py-6 [grid-template-areas:'num_title_icon''num_line_icon'] lg:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,30ch)_auto] lg:gap-x-6 lg:py-8 lg:[grid-template-areas:'num_title_line_icon']">
-                  <span lang="mr" aria-hidden className="self-start text-xl text-haldi [grid-area:num] lg:self-center lg:text-2xl">
+                    them: a toggle on phones, a link on desktop. Each carries the title as hidden
+                    text, so its name starts with the words it covers. */}
+                {/* Item numbers are small and grey, and the titles stay under the chapter
+                    headings' size, so a row never reads as the next chapter's title. */}
+                <div data-head className="relative grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-4 py-6 [grid-template-areas:'num_title_icon''num_line_icon'] lg:grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,30ch)_auto] lg:gap-x-6 lg:py-8 lg:[grid-template-areas:'num_title_line_icon']">
+                  <span lang="mr" aria-hidden className="self-start pt-1 text-sm text-smoke [grid-area:num] lg:self-center lg:pt-0 lg:text-base">
                     {s.numeral}
                   </span>
                   <span
-                    id={`${panelId}-title`}
-                    className="display text-[clamp(1.75rem,7vw,2.75rem)] leading-[1] font-[260] [grid-area:title] lg:text-[clamp(2rem,4.2vw,4rem)]"
+                    className="display text-[clamp(1.75rem,7vw,2.75rem)] leading-[1] font-[260] [grid-area:title] lg:text-[clamp(1.75rem,3.1vw,3rem)]"
                   >
                     {s.title}
                   </span>
@@ -156,21 +155,23 @@ export function Services({ img }: { img: ImageMap }) {
                     type="button"
                     aria-expanded={isOpen}
                     aria-controls={panelId}
-                    aria-labelledby={`${panelId}-title`}
                     aria-describedby={`${panelId}-line`}
                     onClick={() => toggle(i)}
                     className="absolute inset-0 lg:hidden"
-                  />
+                  >
+                    <span className="sr-only">{s.title}</span>
+                  </button>
                   {/* Desktop: the row asks about the service on WhatsApp; hover shows a print */}
                   <a
                     href={whatsappLink(`Hi Stories By Krishna! I'd like to ask about: ${s.title}.`)}
                     target="_blank"
                     rel="noopener noreferrer"
                     data-cursor="Ask"
-                    aria-labelledby={`${panelId}-title services-ask`}
                     aria-describedby={`${panelId}-line`}
                     className="absolute inset-0 hidden lg:block"
-                  />
+                  >
+                    <span className="sr-only">{`${s.title}, ask on WhatsApp (opens in a new tab)`}</span>
+                  </a>
                 </div>
 
                 {/* Mobile accordion panel */}
@@ -232,7 +233,8 @@ export function Services({ img }: { img: ImageMap }) {
         {services.map((s, i) =>
           s.image ? (
             <div key={s.title} data-frame data-index={i} className="absolute inset-0" style={{ clipPath: "inset(100% 0% 0% 0%)" }}>
-              <Image src={images[s.image].src} alt="" fill sizes="320px" className="object-cover" />
+              {/* Fixed size (at most 320 px): a 1x/2x srcset instead of every width. */}
+              <Image src={images[s.image].src} alt="" width={320} height={400} className="h-full w-full object-cover" />
             </div>
           ) : (
             <div

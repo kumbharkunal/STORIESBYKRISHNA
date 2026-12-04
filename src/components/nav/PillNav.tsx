@@ -84,13 +84,18 @@ export function PillNav() {
     const main = document.querySelector("main");
     const footer = document.querySelector("footer");
     if (on) {
+      // Where a classic scrollbar takes up width, hold its gutter while overflow is hidden,
+      // so the page doesn't shift sideways. Overlay or hidden scrollbars take none.
+      const bar = window.innerWidth - html.clientWidth;
       stopScroll();
+      if (bar > 0) html.style.scrollbarGutter = "stable";
       html.style.overflow = "hidden";
       main?.setAttribute("inert", "");
       footer?.setAttribute("inert", "");
     } else {
       startScroll();
       html.style.overflow = "";
+      html.style.scrollbarGutter = "";
       main?.removeAttribute("inert");
       footer?.removeAttribute("inert");
     }
@@ -112,10 +117,7 @@ export function PillNav() {
     tl.current?.kill();
     const t = gsap.timeline({
       paused: true,
-      onComplete: () => {
-        setPhase("open");
-        sheet.current?.querySelector<HTMLElement>("a")?.focus();
-      },
+      onComplete: () => setPhase("open"),
     });
     t.set(s, { visibility: "visible" })
       .fromTo(s, { clipPath: from }, { clipPath: "inset(0px 0px 0px 0px round 28px)", duration: reduce ? 0.01 : 0.6, ease: "drawer" })
@@ -124,7 +126,11 @@ export function PillNav() {
         { autoAlpha: 0, y: reduce ? 0 : 18 },
         { autoAlpha: 1, y: 0, duration: reduce ? 0.2 : 0.45, ease: "outQuint", stagger: { each: 0.05, ease: "power2.out" } },
         reduce ? 0 : 0.12,
-      );
+      )
+      // Focus moves in as soon as the first link is showing, not when the last one lands
+      // (about 1.1 s): a keyboard or screen-reader user isn't left on the button meanwhile.
+      // (Callbacks also fire on the reversed close, hence the check.)
+      .call(() => !t.reversed() && sheet.current?.querySelector<HTMLElement>("a")?.focus(), undefined, reduce ? 0.02 : 0.2);
     tl.current = t;
     t.play(0);
   }, [phase, lock]);

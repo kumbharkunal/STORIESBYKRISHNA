@@ -1,7 +1,8 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { useRef, useState, type CSSProperties } from "react";
+import { Pause, Play } from "@phosphor-icons/react";
 import { useMotion } from "@/lib/motion";
 import { DevelopImage } from "@/components/motion/DevelopImage";
 import { Magnetic } from "@/components/motion/Magnetic";
@@ -10,8 +11,37 @@ import type { ImageMap, SiteImage } from "@/content/image-map";
 import { brand, copy, marathiLine, whatsappLink } from "@/content/site";
 
 const CENTRE_SIZES = "(min-width: 1024px) min(34vw, 520px), calc(100vw - 2.5rem)";
-const SIDE_SIZES = "(min-width: 1024px) min(22vw, 340px), 1px";
+const SIDE_SIZES = "min(22vw, 340px)";
 const i = (n: number) => ({ ["--i" as string]: n }) as CSSProperties;
+/** 1×1 transparent GIF: all a phone gets for the desktop-only side prints. */
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+/**
+ * A desktop side print. It is in view at load and clips in with the centre print's
+ * develop, so it is fetched at once rather than lazily (lazy loading left an empty tone
+ * box behind the reveal on a cold cache). The <source> only matches from 1024 px, so
+ * phones download nothing (next/image art direction, getImageProps).
+ */
+function SidePrint({ image }: { image: SiteImage }) {
+  const {
+    props: { srcSet, sizes, width, height },
+  } = getImageProps({ src: image.src, width: image.width, height: image.height, alt: image.alt, sizes: SIDE_SIZES });
+  return (
+    <picture>
+      <source media="(min-width: 1024px)" srcSet={srcSet} sizes={sizes} />
+      <img
+        src={BLANK}
+        alt={image.alt}
+        width={width}
+        height={height}
+        loading="eager"
+        decoding="async"
+        style={{ backgroundColor: image.tone }}
+        className="h-full w-full object-cover"
+      />
+    </picture>
+  );
+}
 
 /**
  * The entrance (title chars rising from a mask, side prints clipping in, text fading up,
@@ -23,6 +53,16 @@ export function Hero({ img }: { img: ImageMap }) {
   const root = useRef<HTMLElement>(null);
   // The phone cycle's prints are only fetched once GSAP (which runs the cycle) is here.
   const [cycle, setCycle] = useState(false);
+  // The cycle moves every 5 s with no end, so it has a pause control (WCAG 2.2.2). The
+  // ref is what the scheduler reads; the state is what the button shows.
+  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
+  const reschedule = useRef<(() => void) | undefined>(undefined);
+  const togglePause = () => {
+    pausedRef.current = !pausedRef.current;
+    setPaused(pausedRef.current);
+    reschedule.current?.();
+  };
 
   useMotion(root, ({ gsap, MQ }) => {
     const mm = gsap.matchMedia();
@@ -66,13 +106,18 @@ export function Hero({ img }: { img: ImageMap }) {
       }
 
       // Phones: every 5 s the next print wipes up over the last (no double exposure),
-      // cycling back to the developed hero frame; paused offscreen.
+      // cycling back to the developed hero frame; held offscreen and while paused.
       let stopCycle: (() => void) | undefined;
       if (touch) {
         setCycle(true);
         const slides = gsap.utils.toArray<HTMLElement>(el.querySelectorAll("[data-slide]"));
         let at = 0;
         let call: gsap.core.Tween | undefined;
+        let inView = false;
+        const schedule = () => {
+          call?.kill();
+          call = inView && !pausedRef.current ? gsap.delayedCall(5, step) : undefined;
+        };
         const step = () => {
           const next = (at + 1) % (slides.length + 1); // 0 = the developed hero frame
           if (next === 0) {
@@ -91,7 +136,7 @@ export function Hero({ img }: { img: ImageMap }) {
             );
           }
           at = next;
-          call = gsap.delayedCall(5, step);
+          schedule();
         };
         const st = gsap.timeline({
           scrollTrigger: {
@@ -99,14 +144,16 @@ export function Hero({ img }: { img: ImageMap }) {
             start: "top bottom",
             end: "bottom top",
             onToggle: (self) => {
-              call?.kill();
-              if (self.isActive) call = gsap.delayedCall(5, step);
+              inView = self.isActive;
+              schedule();
             },
           },
         });
+        reschedule.current = schedule;
         stopCycle = () => {
           call?.kill();
           st.kill();
+          reschedule.current = undefined;
         };
       }
 
@@ -127,31 +174,28 @@ export function Hero({ img }: { img: ImageMap }) {
       className="grain relative isolate flex min-h-svh flex-col overflow-clip px-gutter pt-24 pb-10 lg:pt-28 lg:pb-12"
     >
       {/* Corner dateline (deliberately not a kicker above the title) */}
-      <p data-intro="fade" style={i(0)} className="caption relative z-30 max-w-[22rem] text-smoke lg:absolute lg:top-28 lg:left-gutter">
-        {copy.hero.dateline}
+      <p data-intro="fade" style={i(0)} className="caption relative z-30 max-w-[27rem] text-smoke lg:absolute lg:top-28 lg:left-gutter">
+        <span className="block text-balance">{copy.hero.dateline[0]}</span>
+        <span className="sr-only">, </span>
+        <span className="block">{copy.hero.dateline[1]}</span>
       </p>
 
       <div className="relative mt-5 flex flex-1 flex-col lg:mt-0">
-        <div className="relative mx-auto w-full max-w-[1440px] flex-1 lg:min-h-[640px]">
+        {/* The centre print's desktop width is --print (globals.css): capped by the stage's
+            height too, so the hero fits one screen on short laptops (1366×768, 1280×720)
+            with the CTA row in view instead of a sliver of it at the fold. */}
+        <div className="relative mx-auto w-full max-w-[1440px] flex-1 lg:min-h-[30rem]">
           {/* left print */}
           <div className="absolute bottom-[6%] left-[4%] z-0 hidden w-[min(22vw,340px)] lg:block" data-depth="0.6">
             <div data-scroll>
               <div data-intro="side" style={i(0)} className="aspect-[4/5] overflow-hidden bg-ink-2">
-                <Image
-                  src={images["ig-02"].src}
-                  width={images["ig-02"].width}
-                  height={images["ig-02"].height}
-                  alt={images["ig-02"].alt}
-                  sizes={SIDE_SIZES}
-                  style={{ backgroundColor: images["ig-02"].tone }}
-                  className="h-full w-full object-cover"
-                />
+                <SidePrint image={images["ig-02"]} />
               </div>
             </div>
           </div>
 
           {/* centre print: the LCP image, shared by both breakpoints */}
-          <div className="relative z-20 mx-auto w-full max-w-[calc(74svh*0.8)] lg:absolute lg:top-1/2 lg:left-1/2 lg:w-[min(34vw,520px)] lg:max-w-none lg:-translate-x-1/2 lg:-translate-y-[46%]">
+          <div className="relative z-20 mx-auto w-full max-w-[calc(74svh*0.8)] lg:absolute lg:top-1/2 lg:left-1/2 lg:w-(--print) lg:max-w-none lg:-translate-x-1/2 lg:-translate-y-[46%]">
             <div data-depth="1">
               <div data-scroll className="relative">
                 <DevelopImage image={images["ig-01"]} sizes={CENTRE_SIZES} className="aspect-[4/5]" />
@@ -173,6 +217,16 @@ export function Hero({ img }: { img: ImageMap }) {
                   </div>
                 ))}
                 <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-ink/85 to-transparent lg:hidden" />
+                {cycle ? (
+                  <button
+                    type="button"
+                    onClick={togglePause}
+                    aria-label={paused ? copy.hero.play : copy.hero.pause}
+                    className="absolute top-3 right-3 z-10 grid size-11 place-items-center rounded-full border border-bone/25 bg-ink/70 text-bone transition-colors duration-200 active:scale-[0.97] lg:hidden"
+                  >
+                    {paused ? <Play aria-hidden weight="fill" className="size-4" /> : <Pause aria-hidden weight="fill" className="size-4" />}
+                  </button>
+                ) : null}
               </div>
             </div>
           </div>
@@ -181,23 +235,18 @@ export function Hero({ img }: { img: ImageMap }) {
           <div className="absolute top-[6%] right-[4%] z-0 hidden w-[min(22vw,340px)] lg:block" data-depth="0.8">
             <div data-scroll>
               <div data-intro="side" style={i(1)} className="aspect-[4/5] overflow-hidden bg-ink-2">
-                <Image
-                  src={images["ig-03"].src}
-                  width={images["ig-03"].width}
-                  height={images["ig-03"].height}
-                  alt={images["ig-03"].alt}
-                  sizes={SIDE_SIZES}
-                  style={{ backgroundColor: images["ig-03"].tone }}
-                  className="h-full w-full object-cover"
-                />
+                <SidePrint image={images["ig-03"]} />
               </div>
             </div>
           </div>
 
-          {/* Masthead: over the prints on phones, behind the centre print on desktop */}
+          {/* Masthead: over the prints, the way the studio sets names over its photos. On
+              desktop it hangs from the print, not the stage: the bride's chin sits at the
+              stage's middle, and the i's dot (18% down the line) lands 1rem below it at any
+              screen height. */}
           <h1
             data-title
-            className="pointer-events-none absolute inset-x-0 bottom-3 z-30 px-4 text-bone lg:bottom-auto lg:top-[52%] lg:z-10 lg:-translate-y-1/2 lg:px-0 lg:text-center"
+            className="pointer-events-none absolute inset-x-0 bottom-3 z-30 px-4 text-bone lg:bottom-auto lg:top-[calc(50%+1rem)] lg:-translate-y-[18%] lg:px-0 lg:text-center"
           >
             <span aria-hidden className="display inline-block overflow-hidden whitespace-nowrap pt-[0.06em] pb-[0.12em] align-top text-[clamp(4.5rem,22vw,7rem)] leading-[0.82] font-[160] tracking-[-0.03em] lg:text-display-2xl lg:font-[130]">
               {/* Each letter is generated content (data-ch), so the heading's own text is the
@@ -211,12 +260,14 @@ export function Hero({ img }: { img: ImageMap }) {
             </span>
           </h1>
 
-          {/* Byline: right of the centre print on desktop, under the masthead on phones */}
+          {/* Byline: right of the centre print on desktop (half its width past the middle),
+              level with the masthead's foot (82% of a line that is one font-size tall);
+              under the masthead on phones */}
           <p
             data-intro="fade"
             style={i(1)}
             aria-hidden
-            className="pointer-events-none relative z-30 mt-3 px-1 font-display-italic text-[1.05rem] text-bone/85 italic lg:absolute lg:top-[calc(52%+min(8vw,130px))] lg:left-[calc(50%+min(17vw,260px)+1.25rem)] lg:mt-0 lg:px-0 lg:text-[1.35rem]"
+            className="pointer-events-none relative z-30 mt-3 px-1 font-display-italic text-[1.05rem] text-bone/85 italic lg:absolute lg:top-[calc(50%+1rem+min(13.12vw,14.76rem))] lg:left-[calc(50%+var(--print)/2+1.25rem)] lg:mt-0 lg:px-0 lg:text-[1.35rem]"
           >
             {copy.hero.byline}
           </p>

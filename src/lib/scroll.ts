@@ -8,9 +8,14 @@ import { prepareJump } from "./motion";
 // and always null under reduced motion, where native scrolling is used).
 let current: Lenis | null = null;
 const subscribers = new Set<() => void>();
+// Whether scrolling is locked (the menu is open). Kept here because the menu's first tap
+// is often what loads Lenis: one created while the lock is on starts stopped, so its
+// anchor handler can't scroll the page under the open menu.
+let stopped = false;
 
 export function setLenis(lenis: Lenis | null) {
   current = lenis;
+  if (lenis && stopped) lenis.stop();
   subscribers.forEach((fn) => fn());
 }
 
@@ -51,9 +56,11 @@ export function scrollToTarget(target: HTMLElement | number, opts: { offset?: nu
 }
 
 export function stopScroll() {
-  getLenis()?.stop();
+  stopped = true;
+  current?.stop();
 }
 
 export function startScroll() {
-  getLenis()?.start();
+  stopped = false;
+  current?.start();
 }

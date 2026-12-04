@@ -19,6 +19,8 @@ gsap.defaults({ ease: "outExpo", duration: 0.9 });
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 if (typeof window !== "undefined") {
+  // Visible to devtools and motion analyzers, the way GSAP's own script build is.
+  Object.assign(window, { gsap, ScrollTrigger });
   // Layout settles after webfonts and images; re-measure pins and triggers then.
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   if (document.readyState === "complete") ScrollTrigger.refresh();

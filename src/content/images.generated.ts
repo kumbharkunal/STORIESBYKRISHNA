@@ -151,9 +151,9 @@ export const images = {
   },
   "ig-28": {
     "src": "/images/ig/gal-02.jpg",
-    "width": 1080,
-    "height": 1350,
-    "tone": "#461d1e",
+    "width": 1040,
+    "height": 1300,
+    "tone": "#471e1f",
     "alt": "Pranali in close-up, wearing a nath under a red dupatta"
   },
   "ig-29": {
@@ -284,17 +284,17 @@ export const images = {
   },
   "ig-47": {
     "src": "/images/ig/strip-5.jpg",
-    "width": 1080,
-    "height": 1350,
-    "tone": "#461d1e",
+    "width": 1040,
+    "height": 1300,
+    "tone": "#471e1f",
     "alt": "Pranali's bridal portraits"
   },
   "ig-48": {
     "src": "/images/ig/strip-6.jpg",
-    "width": 1077,
-    "height": 1346,
-    "tone": "#150909",
-    "alt": "Priya's haldi portraits"
+    "width": 1600,
+    "height": 2000,
+    "tone": "#1a0908",
+    "alt": "Priya on her haldi day, in a pink saree and yellow flower jewellery, against a black backdrop"
   },
   "ig-49": {
     "src": "/images/ig/strip-7.jpg",
@@ -305,9 +305,9 @@ export const images = {
   },
   "ig-50": {
     "src": "/images/ig/strip-8.jpg",
-    "width": 1077,
-    "height": 1346,
-    "tone": "#412a21",
+    "width": 1052,
+    "height": 1315,
+    "tone": "#422b22",
     "alt": "Shruti's bridal portraits"
   },
   "film-01": {

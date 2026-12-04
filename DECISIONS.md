@@ -164,12 +164,96 @@ Everything below was measured on the production build (`npm run build && npm run
 **Bugs found in QA:**
 - **Films row trapped the mouse wheel.** With Lenis on, `data-lenis-prevent` plus Lenis's own `overscroll-behavior: contain` meant a vertical wheel over the row moved nothing. It is now `data-lenis-prevent-horizontal`: vertical wheels scroll the page, and sideways swipes still scroll the row. Mouse users get previous and next arrows (fine pointers only).
 - **Headless Chrome drops to 30 fps while the film loops play** (viz matches the video's frame rate). This is why the stuck scroll above read as 30 fps on desktop. With the trap fixed, desktop scrolling reads 60 fps.
+- **Film loops wait 0.6 s in view before they play,** so scrolling past the row never starts two video decoders mid-scroll.
+- **Services controls are named by hidden text,** not `aria-labelledby`. Browsers named them either way (axe passed), but the jury's static audit only counts text, `aria-label` or alt, and reported 16 unnamed controls. Each name starts with the row title the control covers.
+- **Image widths stop at 1280 px.** Every photo renders at 560 CSS px or less, so only the dim full-bleed backgrounds and the lightbox asked for more. The fixed-size Services print and manifesto pill use 1x/2x srcsets.
+- **Title is 67 characters:** "photos and films" replaces "photography & films", which the HTML escapes to 74 characters.
 - **Nav indicator** was always under the first link, because it was measured from the link (whose offsetParent is its own `li`). It is now measured from the `li`.
 - **axe test:** it now walks the page before analysing, because deferred sections were not yet laid out (a false target-size result).
 
+**Jury round 2** (critic 7.0, estimate about 8.1; card in docs/qa/jury-round-2.md) and what changed because of it:
+- **Hero word in front of the prints.** At 1440 the centre print hid "tori". The masthead now sits over all three prints and hangs from the centre print, so the i's dot lands 1 rem below the bride's chin at every desktop size.
+- **Hero fits short laptops.** The stage kept a 640 px minimum, so at 1366×768 and 1280×720 the hero ran to 851 px and the CTA row started at 759 px, a sliver at the fold. The centre print's width is now also capped by the stage's height (`--print` in globals.css: 70% of 100svh less 13.2 rem, never under 30 rem of stage). Container query units would say this directly, but `cqh` read 0 in Chrome for this flex-sized stage.
+- **The develop reaches the middle of the page.** The rail's olive crossfade is gone. Each card's safelight copy wipes off from the left as the card crosses 90% of the screen (92% on touch), behind a feathered 12% edge. Transforms only (a window and its counter-move), so no paint per frame.
+- **Solid buttons** answer hover like the others: a bone fill rises and the label turns sindoor. The cursor dot hides over every control.
+- **Intro:** the cloth drops at 0.6 s (`--intro` 0.85 s), and the hero settles 1.95 s after first paint (1.25 s on a return visit). Before, the cloth dropped at 0.95 s.
+- **Contrast:** the glass pill is 78% ink, so its links are 5.5:1 over the cream About section (55% gave 2.6:1). Covered process cards dim to 0.35, so their body text stays at 5.2:1.
+- **Focus ring** follows each control's radius. A global `border-radius: 2px` on `:focus-visible`, outside any layer, beat `rounded-full`.
+- **Story links** read as "Ganesh and Shruti, Wedding, Rajura, April 2026". The dots and the Devanagari numeral are generated content, and the commas are screen-reader text.
+- **Instagram tile 6** is frame 4 of the same post, because frame 1 carries the burned-in PRIYA title. The critic also saw "Soulmate" on tile 4, which was already cropped clean. The image optimizer's cache is keyed by URL and width, not file content, and it serves the stale copy once while it revalidates. The cache is now cleared after any image change.
+
+**Rejected round-2 suggestions:**
+- **"STORIESBY" wordmark:** it is the studio's logo, set as their profile picture sets it. The "STORIES BY" the critic compared it with is the preloader caption.
+- **Taglines, delivery windows, photo counts, film lengths, a sentence per couple, a photo of Krishna:** rules 1 and 5 (TODO(client)).
+- **Unpinning the phone rail:** the brief specifies the pinned rail, and Responsive scored 8.
+- **A continuous 404-to-home transition:** the 404 is rarely seen, and home skips the cloth after it.
+- **Page weight:** the audit counts each srcset's largest JPEG candidate. Browsers download AVIF or WebP at the rendered width.
+- **`hover.covered` on a gallery button:** checked at 12 marquee positions, and nothing covers any button. The script tests a point without checking x, and that tile was off screen to the right.
+
+**Bug found after round 2: the first menu jump overshot.**
+- **Phone:** the first tap on the menu loads Lenis. Lenis was created unstopped while the menu held the page, so its anchor handler raced the menu's own scroll (−360 px on "Films"). `scroll.ts` now remembers the lock and stops a Lenis created under it.
+- **Desktop and phone:** the Services row placeholders were 188 / 204 px against 109–172 px real (`contain-intrinsic-size` sizes the content box; padding comes on top), so a first jump past Services landed 515–566 px short. The placeholders are now 5.75 rem / 3.75 rem, and `prepareJump` renders every row above the target first (`data-passed`).
+- **Tests:** two Playwright tests cover it. The phone test fails on the old build, because it checks that the page stays put while the menu closes.
+
+**Chrome walkthrough** (production build):
+- **Desktop at 1440×900, 1280×800, 1366×768, 1280×720, 1536×864, 1920×1080 and 1024×768:**
+  - the hero fits one screen with the CTA row in view;
+  - the masthead's i-dot clears the chin;
+  - rail wipe, glass pill, button fills and focus rings all check out.
+- **Phone at 390×844:**
+  - the menu opens and closes, focus returns, and `inert` is released;
+  - chapter jumps land on their section;
+  - the Services accordion opens with "Ask about this" (prefilled WhatsApp link);
+  - About, Process, Gallery, Contact and the footer render as designed.
+- **Console:** no messages.
+
+**Jury round 3** (critic 7.0, estimate about 8.1; card in docs/qa/jury-round-3.md) and what changed because of it:
+- **Every story card on screen is a print.** The develop line was 90% of the screen, so the last card ended the scrub with its right fifth still negative (d-03). The line is now the track's own right edge (the screen less the gutter): a card develops as it slides in, and the last one is a print when the scrub ends. The feathered edge is a fifth of the card (was 12%).
+- **Side prints load at once.** They were lazy, so on a cold cache they clipped in as flat tone boxes (d-90-b). They now come from a `<picture>` whose source only matches from 1024 px (next/image art direction, `getImageProps`), loaded eagerly. Phones request neither print. They clip in 0.1 s after the centre print starts developing (was 0.2 s).
+- **Shorter cloth.** It drops at 0.45 s and is gone by 0.95 s (was 0.6 to 1.2 s); `--intro` is 0.7 s, and the hero settles 1.8 s after first paint.
+- **Numbering hierarchy.** Service numbers are small grey text, and service titles stay under the chapter headings' size (3.1vw against 4vw). "८ Films & reels" no longer reads like the next chapter. The phone story caption hangs beside its numeral.
+- **Darkroom to daylight in the process cards.** The four steps run from a safelight-red first card through the developer's amber to a paper print for "Delivery" (bone, ink text, sindoor numeral). This answers "the idea never reaches the middle of the page" in a way a still frame shows.
+- **Instagram and gallery crops.** The frame with the burned-in STORIESBYKRISHNA.IN watermark is cropped above it, in the grid and in the gallery. The frame with a baked-in 13 px border is cropped inside it.
+- **No 8 px seam.** Headless capture hides the scrollbar, but `scrollbar-gutter: stable` still reserved its 8 px, so every band stopped short of the right edge. The gutter is now held only while the menu locks scrolling, and only where a classic scrollbar takes width (PillNav).
+- **404:** the pill is sized to its two controls; "४०४" is a haldi numeral up to 4.5 rem.
+- **Hero eyebrow** breaks after "films": "Maharashtra, India" has its own line.
+
+**Rejected round-3 suggestions:**
+- **A story page per couple, a timed develop on the grid, rewritten taglines, a photo of Krishna:** inner pages are out of scope (next steps). A still taken mid-develop is what the critic objected to on the rail. The rest falls under rules 1 and 5 (TODO(client)).
+- **Settle time:** in the shoot's freshly started browser the first paint takes about 1.7 s, while a second context paints in 0.1 s. The phone figure is the script's floor (load + 1.8 s). The intro was shortened anyway (above).
+- **`hover.covered`:** "Previous films" is disabled at the start of the row (no pointer events), so the point lands on the row behind it. The gallery entry is the off-screen tile again.
+
+**Accessibility pass (WCAG 2.2 AA; accessibility-engineering skill).** axe was already clean, so this covered what it can't check: a keyboard walk of all 84 stops, the menu and lightbox, the form, forced colours, text spacing, and 320 / 640 px zoom. Found and fixed:
+- **Focus off screen (2.4.7, 2.4.11):**
+  - Story cards 13–17 and gallery photos took focus off screen. A focused story card now moves the scrub to where it is on screen.
+  - A focused gallery photo holds the wall and slides its row into view. The row is `overflow-clip`, because a hidden box can still be scrolled by focus.
+  - A focused film comes to its snap position: mandatory snapping had pulled the row back after the browser's own scroll.
+  - Controls carry `scroll-margin-block: 5rem 1.5rem`, so focus never lands under the pill or on the bottom edge. As `scroll-padding` on html this also moved every Lenis section jump 5 rem low, and the anchor tests caught it.
+- **Form:**
+  - Field borders were 1.4:1 and are now 3.3:1 (1.4.11).
+  - The date field had no ring when reached with Shift+Tab: Chrome focuses its inner parts, so neither `:focus` nor `:focus-visible` matched. The ring now keys on `:focus-within`.
+  - Errors sit outside the labels, so they aren't read twice, and the asterisk is hidden from screen readers (`required` says it).
+- **Forced colours:**
+  - The bone wordmark and icons vanished on a light canvas; SVGs now inherit the system colour.
+  - Solid buttons and the menu's "Book a date" get a border there. The menu lines use ButtonText.
+  - The glass becomes the opaque Canvas, because its alpha let the page show through the menu sheet.
+  - The Threads logo switches to its light variant on a light theme.
+- **Moving content (2.2.2):** the phone hero's 5 s print cycle has a pause button.
+- **Menu:** focus moves to the first link at 0.2 s (it waited for the whole 1.1 s timeline). `aria-modal` is gone: it hid the close button, which lives in the pill outside the sheet, and `inert` on main and the footer already does the job.
+- **Toggle buttons:** the films and gallery pause buttons lost `aria-pressed`, since their labels already change between Pause and Play.
+- **Checked and fine:**
+  - The lightbox steps with the arrows, closes on Escape and returns focus. Tab past its last control leaves for the browser's own UI, as a native modal dialog does.
+  - The menu trap and Escape work.
+  - No overflow at 320 or 640 px wide (400% and 200% zoom).
+  - Text-spacing flags are hidden layers (hover fills, the developed safelight window), not clipped text.
+- **Not done:**
+  - `@axe-core/cli` and `pa11y` were not installed (rule 7, and disk space); the installed `@axe-core/playwright` covers axe.
+  - No real screen reader (NVDA or VoiceOver) was available, so screen-reader behaviour is untested, not verified.
+
 **Tools:**
 - `npx impeccable detect` at 1440 and 390×844: no findings (`--json` prints `[]`; the plain output prints nothing when clean).
-- Playwright (desktop Chrome, Pixel 7, iPhone 14 WebKit): 27 passed, 6 skipped (tests that run on one kind of device only).
+- Playwright (desktop Chrome, Pixel 7, iPhone 14 WebKit): 30 passed, 9 skipped (tests that run on one kind of device only).
+- Awwwards MCP `get_motion_dna` and `analyze_scroll_map`: docs/qa/motion-census.md. They found no triggers until `src/lib/gsap.ts` put `gsap` and `ScrollTrigger` on `window`, as GSAP's script build does.
 
 ## Progress
 
