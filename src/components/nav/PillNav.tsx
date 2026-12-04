@@ -218,7 +218,7 @@ export function PillNav() {
           past && !open && "shadow-[0_14px_40px_-18px_rgb(0_0_0/0.8)]",
         )}
       >
-        <a href="#top" aria-label="Stories By Krishna, back to top" className="link-line flex min-h-11 items-center [--line-at:6px]">
+        <a href="#top" aria-label="Stories By Krishna, back to top" className="link-line flex min-h-11 items-center rounded-full [--line-at:6px]">
           <Wordmark decorative className="h-[24px] w-auto text-bone" />
         </a>
 

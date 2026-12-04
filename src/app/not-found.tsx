@@ -34,7 +34,7 @@ export default function NotFound() {
           aria-label="Site"
           className="glass flex h-[54px] w-[min(720px,100%)] items-center justify-between rounded-full border border-line pr-1.5 pl-5"
         >
-          <Link href="/" className="link-line inline-flex min-h-11 items-center [--line-at:6px]">
+          <Link href="/" className="link-line inline-flex min-h-11 items-center rounded-full [--line-at:6px]">
             <Wordmark decorative className="h-[24px] w-auto text-bone" />
             <span className="sr-only">{brand.name}, home</span>
           </Link>
@@ -45,7 +45,7 @@ export default function NotFound() {
               <li key={item.href}>
                 <Link
                   href={`/${item.href}`}
-                  className="link-line mx-3.5 inline-flex min-h-11 items-center text-[0.9rem] text-bone/70 transition-colors duration-200 [--line-at:10px] hover:text-bone"
+                  className="link-line mx-3.5 inline-flex min-h-11 items-center rounded-full text-[0.9rem] text-bone/70 transition-colors duration-200 [--line-at:10px] hover:text-bone"
                 >
                   {item.label}
                 </Link>
@@ -84,7 +84,7 @@ export default function NotFound() {
           <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-1 text-bone/75">
             {LINKS.map((c) => (
               <li key={c.id}>
-                <a href={`/#${c.id}`} className="link-line inline-flex min-h-11 items-center hover:text-bone">
+                <a href={`/#${c.id}`} className="link-line inline-flex min-h-11 items-center rounded-full hover:text-bone">
                   <span className="inline-flex items-baseline gap-2">
                     <span lang="mr" aria-hidden className="text-haldi">
                       {c.numeral}
