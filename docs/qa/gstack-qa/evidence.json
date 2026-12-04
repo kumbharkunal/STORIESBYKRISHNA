@@ -1,0 +1,45 @@
+{
+  "revision": "f980a895c55b4e4327f1599861ecfcf2107abf38",
+  "runtime": "bun 1.4.5",
+  "cwd": "C:\\Users\\kumbh\\OneDrive\\Desktop\\PERSONAL\\STORIESBYKRISHNA",
+  "limits": [
+    "checkpoint 001: the baseline was re-run once outside the deadline guard, because the guard ends the browse daemon its first command starts, so state did not carry over between guarded commands",
+    "checkpoint 003: only the Services nav jump was clicked; the other four nav targets were checked as links (HEAD 200) and are covered by the Playwright anchor tests",
+    "checkpoint 005: the responsive captures are stitched full-page images; deferred sections and the pinned Stories runway render blank or repeated in them, so horizontal overflow was judged from the visible width only",
+    "Quick tier: no form submission, lightbox, films or gallery controls (covered by the Playwright suite and the jury rounds)"
+  ],
+  "evidence": [],
+  "learning": [
+    {
+      "observationCommand": "bun \"$HOME/.claude/skills/gstack/bin/gstack-qa-deadline\" run \"docs/qa/gstack-qa/deadline.json\" -- \"$HOME/.claude/skills/gstack/browse/dist/browse\" console --errors",
+      "hypothesis": "The baseline holds (page 200, full interactive tree, no console errors). Next, charter 2: every same-origin link on the home page should answer 2xx to a local HEAD request.",
+      "nextCommand": "bun \"$HOME/.claude/skills/gstack/bin/gstack-qa-deadline\" run \"docs/qa/gstack-qa/deadline.json\" -- \"$HOME/.claude/skills/gstack/browse/dist/browse\" js \"(async()=>{const ls=[...new Set([...document.querySelectorAll('a[href]')].map(a=>a.href))].filter(h=>new URL(h).origin===location.origin);const out=[];for(const l of ls){const r=await fetch(l,{method:'HEAD'}).catch(()=>({status:'ERR'}));out.push(r.status+' '+l)}return out.join(' | ')})()\""
+    },
+    {
+      "observationCommand": "bun \"$HOME/.claude/skills/gstack/bin/gstack-qa-deadline\" run \"docs/qa/gstack-qa/deadline.json\" -- \"$HOME/.claude/skills/gstack/browse/dist/browse\" js \"(async()=>{const ls=[...new Set([...document.querySelectorAll('a[href]')].map(a=>a.href))].filter(h=>new URL(h).origin===location.origin);const out=[];for(const l of ls){const r=await fetch(l,{method:'HEAD'}).catch(()=>({status:'ERR'}));out.push(r.status+' '+l)}return out.join(' | ')})()\"",
+      "hypothesis": "No broken same-origin links. Next, charter 3: clicking the Services nav link (@e4) should scroll the page so the #services section starts near the top of the viewport.",
+      "nextCommand": "bun \"$HOME/.claude/skills/gstack/bin/gstack-qa-deadline\" run \"docs/qa/gstack-qa/deadline.json\" -- \"$HOME/.claude/skills/gstack/browse/dist/browse\" click @e4"
+    },
+    {
+      "observationCommand": "bun \"$HOME/.claude/skills/gstack/bin/gstack-qa-deadline\" run \"docs/qa/gstack-qa/deadline.json\" -- \"$HOME/.claude/skills/gstack/browse/dist/browse\" js \"JSON.stringify({y:Math.round(scrollY),servicesTop:Math.round(document.getElementById('services').getBoundingClientRect().top),hash:location.hash})\"",
+      "hypothesis": "The Services jump landed with the section 16 px from the top, the intended offset. Next, charter 4: an unknown route should render the designed 404 with its heading and a link home.",
+      "nextCommand": "bun \"$HOME/.claude/skills/gstack/bin/gstack-qa-deadline\" run \"docs/qa/gstack-qa/deadline.json\" -- \"$HOME/.claude/skills/gstack/browse/dist/browse\" goto http://localhost:3100/__qa-missing"
+    },
+    {
+      "observationCommand": "bun \"$HOME/.claude/skills/gstack/bin/gstack-qa-deadline\" run \"docs/qa/gstack-qa/deadline.json\" -- \"$HOME/.claude/skills/gstack/browse/dist/browse\" screenshot \"docs/qa/gstack-qa/screenshots/page-404.jpg\"",
+      "hypothesis": "The 404 renders as designed; its only console line is the document's own 404 status, which is correct for a missing page. Next, charter 5: return to the home page so the responsive pass shoots it at phone width.",
+      "nextCommand": "bun \"$HOME/.claude/skills/gstack/bin/gstack-qa-deadline\" run \"docs/qa/gstack-qa/deadline.json\" -- \"$HOME/.claude/skills/gstack/browse/dist/browse\" goto http://localhost:3100/"
+    },
+    {
+      "observationCommand": "bun \"$HOME/.claude/skills/gstack/bin/gstack-qa-deadline\" run \"docs/qa/gstack-qa/deadline.json\" -- \"$HOME/.claude/skills/gstack/browse/dist/browse\" goto http://localhost:3100/",
+      "hypothesis": "Back on the home page. Next, charter 5: the responsive pass should show the page at phone width without horizontal overflow or clipped content.",
+      "nextCommand": "bun \"$HOME/.claude/skills/gstack/bin/gstack-qa-deadline\" run \"docs/qa/gstack-qa/deadline.json\" -- \"$HOME/.claude/skills/gstack/browse/dist/browse\" responsive \"docs/qa/gstack-qa/screenshots/responsive\""
+    }
+  ],
+  "verdict": {
+    "status": "inconclusive",
+    "open": [
+      "no evidence rows"
+    ]
+  }
+}

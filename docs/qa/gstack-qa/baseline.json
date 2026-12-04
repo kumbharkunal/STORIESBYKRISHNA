@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-04",
+  "url": "http://localhost:3100",
+  "healthScore": 100,
+  "issues": [],
+  "categoryScores": {
+    "console": 100,
+    "links": 100,
+    "visual": 100,
+    "functional": 100,
+    "ux": 100,
+    "content": 100
+  }
+}

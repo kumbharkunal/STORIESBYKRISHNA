@@ -1,0 +1,6 @@
+{
+  "observationCommand": "bun \"$HOME/.claude/skills/gstack/bin/gstack-qa-deadline\" run \"docs/qa/gstack-qa/deadline.json\" -- \"$HOME/.claude/skills/gstack/browse/dist/browse\" goto http://localhost:3100/",
+  "observed": "Navigated to http://localhost:3100/ (200)",
+  "hypothesis": "Back on the home page. Next, charter 5: the responsive pass should show the page at phone width without horizontal overflow or clipped content.",
+  "nextCommand": "bun \"$HOME/.claude/skills/gstack/bin/gstack-qa-deadline\" run \"docs/qa/gstack-qa/deadline.json\" -- \"$HOME/.claude/skills/gstack/browse/dist/browse\" responsive \"docs/qa/gstack-qa/screenshots/responsive\""
+}

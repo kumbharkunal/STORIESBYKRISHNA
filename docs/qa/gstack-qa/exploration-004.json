@@ -1,0 +1,6 @@
+{
+  "observationCommand": "bun \"$HOME/.claude/skills/gstack/bin/gstack-qa-deadline\" run \"docs/qa/gstack-qa/deadline.json\" -- \"$HOME/.claude/skills/gstack/browse/dist/browse\" screenshot \"docs/qa/gstack-qa/screenshots/page-404.jpg\"",
+  "observed": "Navigated to http://localhost:3100/__qa-missing (404); h1 \"This frame never developed.\", 2 links to /, title \"Page not found · Stories By Krishna Ghodmare\"; console: one \"Failed to load resource: the server responded with a status of 404 (Not Found)\" for the document itself; screenshot command printed no error",
+  "hypothesis": "The 404 renders as designed; its only console line is the document's own 404 status, which is correct for a missing page. Next, charter 5: return to the home page so the responsive pass shoots it at phone width.",
+  "nextCommand": "bun \"$HOME/.claude/skills/gstack/bin/gstack-qa-deadline\" run \"docs/qa/gstack-qa/deadline.json\" -- \"$HOME/.claude/skills/gstack/browse/dist/browse\" goto http://localhost:3100/"
+}

@@ -1,0 +1,9 @@
+{
+  "evidence": [],
+  "limits": [
+    "checkpoint 001: the baseline was re-run once outside the deadline guard, because the guard ends the browse daemon its first command starts, so state did not carry over between guarded commands",
+    "checkpoint 003: only the Services nav jump was clicked; the other four nav targets were checked as links (HEAD 200) and are covered by the Playwright anchor tests",
+    "checkpoint 005: the responsive captures are stitched full-page images; deferred sections and the pinned Stories runway render blank or repeated in them, so horizontal overflow was judged from the visible width only",
+    "Quick tier: no form submission, lightbox, films or gallery controls (covered by the Playwright suite and the jury rounds)"
+  ]
+}

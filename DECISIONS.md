@@ -267,6 +267,12 @@ Everything below was measured on the production build (`npm run build && npm run
   - **Mobile:** Performance 92, Accessibility 100, Best Practices 100. LCP 3.3 s simulated (see Phase 8), FCP 1.1 s, TBT 30 ms, CLS 0.019.
   - **Desktop:** Performance 99, Accessibility 100, Best Practices 100. LCP 0.9 s, TBT 60 ms, CLS 0.008.
   - **SEO 69 on both:** the only failing audit is `is-crawlable`, the required `noindex`.
+- gstack `/qa --quick` on the production build (report in docs/qa/gstack-qa/). It used gstack's headless browser, since Aside is macOS-only.
+  - Health 100, provisional: Quick coverage, scored on Console, Links, Visual, Functional, UX and Content.
+  - 0 issues, so no fixes.
+  - The evidence tool's verdict is "inconclusive", because a browser-only run records no functional evidence rows.
+  - Its deadline guard ends the browse daemon its first command starts, so the daemon was started once outside the guard.
+  - gstack offered an upgrade (1.103.1.0 to 1.107.0.0). It was snoozed, not installed (rule 7).
 - Before and after contact sheets (jury round 1 against the latest round): docs/qa/phase9-before-desktop.jpg, phase9-after-desktop.jpg, phase9-before-mobile.jpg and phase9-after-mobile.jpg.
 
 ## Progress

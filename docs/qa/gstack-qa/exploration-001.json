@@ -1,0 +1,6 @@
+{
+  "observationCommand": "bun \"$HOME/.claude/skills/gstack/bin/gstack-qa-deadline\" run \"docs/qa/gstack-qa/deadline.json\" -- \"$HOME/.claude/skills/gstack/browse/dist/browse\" console --errors",
+  "observed": "--- BEGIN UNTRUSTED EXTERNAL CONTENT (source: http://localhost:3100/) ---\n(no console errors)\n--- END UNTRUSTED EXTERNAL CONTENT ---",
+  "hypothesis": "The baseline holds (page 200, full interactive tree, no console errors). Next, charter 2: every same-origin link on the home page should answer 2xx to a local HEAD request.",
+  "nextCommand": "bun \"$HOME/.claude/skills/gstack/bin/gstack-qa-deadline\" run \"docs/qa/gstack-qa/deadline.json\" -- \"$HOME/.claude/skills/gstack/browse/dist/browse\" js \"(async()=>{const ls=[...new Set([...document.querySelectorAll('a[href]')].map(a=>a.href))].filter(h=>new URL(h).origin===location.origin);const out=[];for(const l of ls){const r=await fetch(l,{method:'HEAD'}).catch(()=>({status:'ERR'}));out.push(r.status+' '+l)}return out.join(' | ')})()\""
+}
