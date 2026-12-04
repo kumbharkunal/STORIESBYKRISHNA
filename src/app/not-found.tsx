@@ -38,12 +38,14 @@ export default function NotFound() {
             <Wordmark decorative className="h-[24px] w-auto text-bone" />
             <span className="sr-only">{brand.name}, home</span>
           </Link>
+          {/* Hover draws the site's hairline under the word (a colour change alone is no
+              answer); margins, not padding, keep the line to the word's width. */}
           <ul className="hidden items-center gap-1 md:flex">
             {nav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={`/${item.href}`}
-                  className="inline-flex min-h-11 items-center rounded-full px-3.5 text-[0.9rem] text-bone/70 transition-colors duration-200 hover:bg-bone/10 hover:text-bone"
+                  className="link-line mx-3.5 inline-flex min-h-11 items-center text-[0.9rem] text-bone/70 transition-colors duration-200 [--line-at:10px] hover:text-bone"
                 >
                   {item.label}
                 </Link>
