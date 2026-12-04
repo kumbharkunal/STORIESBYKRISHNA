@@ -1,0 +1,12 @@
+# Kept out of `vercel deploy` uploads (git-connected builds only ever see committed files).
+STORIESBYKRISHNA_DEEP_PROMPT.md
+.jury
+.gstack
+.env*
+assets-src/ig
+assets-src/reels
+# The build downloads the ITF fonts itself (scripts/fetch-fonts.mjs).
+src/fonts/*.woff2
+test-results
+playwright-report
+docs/qa

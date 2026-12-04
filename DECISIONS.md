@@ -300,6 +300,10 @@ Everything below was measured on the production build (`npm run build && npm run
   - gstack offered an upgrade (1.103.1.0 to 1.107.0.0). It was snoozed, not installed (rule 7).
 - Before and after contact sheets (jury round 1 against the latest round): docs/qa/phase9-before-desktop.jpg, phase9-after-desktop.jpg, phase9-before-mobile.jpg and phase9-after-mobile.jpg.
 
+## Phase 10 (ship)
+
+- **`.vercelignore`** keeps the brief, the original photos, the jury evidence, test output and the font files out of `vercel deploy` uploads. Git-connected builds only see committed files, and the build fetches the ITF fonts itself.
+
 ## Progress
 
 - [x] Phase 0: discovery and plan (approved)
