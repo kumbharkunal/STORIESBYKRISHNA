@@ -203,7 +203,7 @@ export function SelectedStories({ img }: { img: ImageMap }) {
                       </div>
                       <div
                         aria-hidden
-                        className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/80 via-ink/30 to-transparent"
+                        className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/85 via-ink/45 to-transparent"
                       />
                       {/* Decorative marks are generated content (before:), so they stay out of
                           the link's text; screen readers hear "Ganesh and Shruti, Wedding, …". */}

@@ -146,7 +146,7 @@ No drop shadows on content. Depth comes from ink ↔ bone scene changes, the pho
   - Glass pill with links and an active indicator: one highlight layer windowed with clip-path, measured from each link's `li` in `useLayoutEffect`. It follows the pointer or focus, then returns to the chapter in view.
   - Hides on scroll down and returns on scroll up; focusing anything inside it brings it back.
   - On phones, the menu button morphs into a cross (CSS) and the sheet grows out of the pill (clip-path, GSAP).
-- **Preloader:** the sindoor antarpat with a zari border, the wordmark and one caption, lowered at 0.45 s (gone by 0.95 s) to reveal the hero. No counter. Pure CSS: it plays before any JavaScript runs. First visit only; the 404 marks the visit as seen.
+- **Preloader:** the sindoor antarpat with a zari border, the wordmark and one caption, lowered at 0.45 s (gone by 0.95 s) to reveal the hero. No counter. Pure CSS: it plays before any JavaScript runs. First visit only. Going home from the 404 on a first visit plays it as the way in: the cut lands on the cloth, which lifts off the developing hero.
 - **DevelopImage:** the colour photo is always painted. A safelight copy sits on top, and a CSS fade develops it. On capable desktops the OGL shader (lazy) takes over if it is ready before the fade starts.
 - **ChapterHeading:** a Devanagari numeral inline with the heading, १–९ in page order (every section is a chapter). There is never a kicker label above a heading.
 - **Button:** solid (sindoor), outline (bone hairline) or paper (on bone). On hover a fill rises from the bottom like a print in the developer tray and the label inverts. Transform only; under reduced motion the fill fades in.
@@ -201,7 +201,7 @@ No drop shadows on content. Depth comes from ink ↔ bone scene changes, the pho
 | Hero | develop 1.05 s; "Stories" chars rise in front of the prints; side prints clip in; mouse parallax ≤ 12 px; scroll parallax | develop on frame 1; every 5 s the next print wipes up over the last (clip-path, 1.2 s), paused offscreen; scroll parallax | colour photo, everything visible |
 | Manifesto | words 0.4 → 1 opacity, scrubbed (0.4 keeps 3.3:1) | same | full opacity |
 | Stories | sticky section on a CSS runway, scrub 1, inner parallax; each print develops from its negative as it slides in past the track's right edge, so every card wholly on screen is a print (a feathered wipe, never a crossfade) | same, scrub 0.6, 80vw cards | native snap row |
-| Services | follow print (quickTo 0.6 s), wipe by direction, tilt ≤ 6°, rows dim | accordion `0fr → 1fr` | accordion, no transition theatre |
+| Services | follow print (quickTo 0.6 s), wipe by direction, arrives as its negative and develops (1.5 s), tilt ≤ 6°, rows dim | accordion `0fr → 1fr` | accordion, no transition theatre |
 | Films | loops play ≥ 50% in view, hover 1.02, "Play" cursor, arrows | loops in view, snap row | posters only |
 | Behind the lens | clip-path reveal + inner scale 1.15 → 1 | same | static |
 | Process | sticky stack, each card 1.1 rem lower, covered card → 0.94 + dim; tones run safelight → amber → paper | same | stacked, static |

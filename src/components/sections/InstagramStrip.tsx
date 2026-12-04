@@ -20,7 +20,7 @@ const TILES: { id: ImageId; href: string }[] = [
  */
 export function InstagramStrip() {
   return (
-    <section id="instagram" aria-labelledby="instagram-title" className="px-gutter py-section">
+    <section id="instagram" aria-labelledby="instagram-title" className="px-gutter pt-[clamp(2.5rem,4.5vw,4.5rem)] pb-section">
       <div className="mx-auto max-w-[1440px]">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h2

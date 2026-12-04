@@ -151,7 +151,7 @@ export function GalleryWall({ img }: { img: ImageMap }) {
   );
 
   return (
-    <section ref={root} id="gallery" aria-labelledby="gallery-title" className="relative overflow-clip py-section">
+    <section ref={root} id="gallery" aria-labelledby="gallery-title" className="relative overflow-clip pt-section pb-[clamp(2.5rem,4.5vw,4.5rem)]">
       <div className="mx-auto mb-10 flex max-w-[1440px] items-end justify-between gap-4 px-gutter lg:mb-14">
         <ChapterHeading id="gallery-title" chapter={chapterOf("gallery")} />
         <Button

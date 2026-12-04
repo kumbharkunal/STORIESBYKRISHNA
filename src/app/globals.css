@@ -426,7 +426,7 @@ html.skip {
 }
 #story { --cis: 350px; }
 #stories { --cis: calc(100svh - 9rem); }
-#services { --cis: 1195px; }
+#services { --cis: 1115px; }
 #films { --cis: 480px; }
 #about { --cis: 920px; }
 #process { --cis: 1000px; }

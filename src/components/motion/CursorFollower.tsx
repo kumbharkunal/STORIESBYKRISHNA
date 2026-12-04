@@ -27,12 +27,12 @@ export default function CursorFollower() {
       const x = gsap.quickTo(el, "x", { duration: 0.5, ease: "power3" });
       const y = gsap.quickTo(el, "y", { duration: 0.5, ease: "power3" });
       let current: string | null | undefined;
+      let px = -1;
+      let py = -1;
 
-      const move = (e: PointerEvent) => {
-        x(e.clientX);
-        y(e.clientY);
-        gsap.to(el, { autoAlpha: 1, duration: 0.2, overwrite: "auto" });
-        const t = e.target as Element | null;
+      // What the pointer is over decides the label: on a move, and again after the page
+      // scrolls under a still pointer (otherwise a label could stay behind over other content).
+      const update = (t: Element | null) => {
         const labelled = t?.closest?.("[data-cursor]") as HTMLElement | null;
         // A label from [data-cursor] grows the ring; over any other control the dot steps
         // aside (""), so it never sits on a button's text: the control's own hover answers.
@@ -44,11 +44,30 @@ export default function CursorFollower() {
         gsap.to(ring, { scale: next ? 1 : 0.6, autoAlpha: next ? 1 : 0, duration: 0.4, ease: "outQuint" });
         gsap.to(label, { autoAlpha: next ? 1 : 0, duration: 0.25 });
       };
+      const move = (e: PointerEvent) => {
+        px = e.clientX;
+        py = e.clientY;
+        x(px);
+        y(py);
+        gsap.to(el, { autoAlpha: 1, duration: 0.2, overwrite: "auto" });
+        update(e.target as Element | null);
+      };
+      let raf = 0;
+      const scrolled = () => {
+        if (px < 0 || raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          update(document.elementFromPoint(px, py));
+        });
+      };
       const leave = () => gsap.to(el, { autoAlpha: 0, duration: 0.2 });
       window.addEventListener("pointermove", move, { passive: true });
+      window.addEventListener("scroll", scrolled, { passive: true });
       document.documentElement.addEventListener("pointerleave", leave);
       return () => {
+        cancelAnimationFrame(raf);
         window.removeEventListener("pointermove", move);
+        window.removeEventListener("scroll", scrolled);
         document.documentElement.removeEventListener("pointerleave", leave);
       };
     });
@@ -61,7 +80,9 @@ export default function CursorFollower() {
       className="pointer-events-none invisible fixed top-0 left-0 z-(--z-cursor) hidden size-[76px] [@media(hover:hover)_and_(pointer:fine)]:block"
     >
       <span data-fill className="absolute inset-0 rounded-full bg-bone/90" />
-      <span data-ring className="absolute inset-0 rounded-full border border-bone/70 bg-ink/40" />
+      {/* One label style everywhere: a solid safelight disc, the darkroom's red. A see-through
+          ring read grey over light photos and as a bare outline over the dark rows. */}
+      <span data-ring className="absolute inset-0 rounded-full bg-sindoor/90 shadow-[0_6px_24px_-8px_rgb(0_0_0/0.6)]" />
       <span data-label className="caption absolute inset-0 grid place-items-center text-[0.65rem] text-bone" />
     </div>
   );

@@ -121,7 +121,7 @@ Everything below was measured on the production build (`npm run build && npm run
 
 **Jury round 1** (critic 6.65, estimate about 7.8; card in docs/qa/jury-round-1.md) and what changed because of it:
 - **One numbering system.** Every section is a chapter numbered १–९ in page order (site.ts `chapters`), and the menu lists all nine, so it doubles as a table of contents. Process steps, the story index and counters use the same Devanagari digits (`src/lib/numerals.ts`).
-- **Intro once, shorter, no counter.** The cloth drops at 0.95 s (`--intro` 1.3 s on a first visit, 0.15 s after). The 000 → 100 counter is gone; the caption is centred. The 404 marks the visit as seen, so going home from it never replays the curtain.
+- **Intro once, shorter, no counter.** The cloth drops at 0.95 s (`--intro` 1.3 s on a first visit, 0.15 s after). The 000 → 100 counter is gone; the caption is centred. The 404 marked the visit as seen, so going home from it skipped the curtain (reversed in round 4: the curtain is now the way in from the 404).
 - **404:** the pill nav (wordmark and "Book a date"), a skip link, its own title, and links to three chapters.
 - **Hover:**
   - Buttons fill like a print rising in the developer tray (`Button.tsx`); before, the outline buttons only changed a 1 px border.
@@ -223,6 +223,15 @@ Everything below was measured on the production build (`npm run build && npm run
 - **Settle time:** in the shoot's freshly started browser the first paint takes about 1.7 s, while a second context paints in 0.1 s. The phone figure is the script's floor (load + 1.8 s). The intro was shortened anyway (above).
 - **`hover.covered`:** "Previous films" is disabled at the start of the row (no pointer events), so the point lands on the row behind it. The gallery entry is the off-screen tile again.
 
+**Jury round 4** (critic 7.15, estimate about 8.3; card in docs/qa/jury-round-4.md) and what changed because of it:
+- **The develop reaches the middle of the page.** The services hover photo arrives as its safelight negative and develops under the pointer (a 1.5 s crossfade of its static safelight copy, like the hero's CSS develop; 1.1 s read only as a faint warm cast). The cursor label is one solid safelight-red disc everywhere, instead of a grey disc over photos and a bare ring over the rows.
+- **The 404 hands over to the antarpat.** The 404 no longer marks the visit as seen, so going home from it on a first visit cuts to the cloth, which lifts off the developing hero (round 1 had skipped the curtain there; the critic read the cut to a half-built page as a hard edit). Its nav is the home pill item for item, with the chapter links pointing home. That also fixed a "Services" hover pill at the top: the centred 404 wordmark had sat where "Services" sits on home.
+- **No service numbers.** Round 3 read them as chapter numbers and round 4 as too small; the Devanagari numerals now belong to the chapters alone.
+- **Film cards read like story cards:** the couple, the studio's caption line in italic, then ceremony, place and month. Places are the reels' own location tags (Rajura, Samrat Celebration, Ghugus); a town is never inferred from a venue.
+- **Spacing:** gaps between chapters on the same background are about halved (services to films, gallery to Instagram); the long pauses stay where the background changes. Process descriptions share one column line.
+- **Smaller fixes:** a deeper scrim under couple names (light photos measured 3.5 to 4.3:1). The cursor label is re-read after a scroll, so it no longer lingers over content that moved under a still pointer.
+- **Kept:** the wordmark (the studio's logo); the hero line (their bio, rule 5); no invented story text (rule 1); the About still life until a photo of Krishna arrives (TODO(client)).
+
 **Accessibility pass (WCAG 2.2 AA; accessibility-engineering skill).** axe was already clean, so this covered what it can't check: a keyboard walk of all 84 stops, the menu and lightbox, the form, forced colours, text spacing, and 320 / 640 px zoom. Found and fixed:
 - **Focus off screen (2.4.7, 2.4.11):**
   - Story cards 13–17 and gallery photos took focus off screen. A focused story card now moves the scrub to where it is on screen.
@@ -254,6 +263,11 @@ Everything below was measured on the production build (`npm run build && npm run
 - `npx impeccable detect` at 1440 and 390×844: no findings (`--json` prints `[]`; the plain output prints nothing when clean).
 - Playwright (desktop Chrome, Pixel 7, iPhone 14 WebKit): 30 passed, 9 skipped (tests that run on one kind of device only).
 - Awwwards MCP `get_motion_dna` and `analyze_scroll_map`: docs/qa/motion-census.md. They found no triggers until `src/lib/gsap.ts` put `gsap` and `ScrollTrigger` on `window`, as GSAP's script build does.
+- Lighthouse 13.6 on the final local build (docs/qa/lh-mobile-final, lh-desktop-final):
+  - **Mobile:** Performance 92, Accessibility 100, Best Practices 100. LCP 3.3 s simulated (see Phase 8), FCP 1.1 s, TBT 30 ms, CLS 0.019.
+  - **Desktop:** Performance 99, Accessibility 100, Best Practices 100. LCP 0.9 s, TBT 60 ms, CLS 0.008.
+  - **SEO 69 on both:** the only failing audit is `is-crawlable`, the required `noindex`.
+- Before and after contact sheets (jury round 1 against the latest round): docs/qa/phase9-before-desktop.jpg, phase9-after-desktop.jpg, phase9-before-mobile.jpg and phase9-after-mobile.jpg.
 
 ## Progress
 

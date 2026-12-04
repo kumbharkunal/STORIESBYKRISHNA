@@ -74,52 +74,56 @@ export const services: Service[] = [
 ];
 
 export type Film = {
-  title: string;
-  couple: string;
+  /** The couple, when the reel names them. */
+  names?: string;
+  /** The studio's own caption line for the reel. */
+  line?: string;
+  /** Ceremony, place (where the reel is tagged with one) and month. */
   meta: string;
   video: string;
   poster: ImageId;
   reelUrl: string;
 };
 
-/** Their own caption lines as titles. All clips are 16:9 (two reels were posted sideways and are shown upright). */
+/**
+ * Set like the story cards: the couple first, then the studio's own caption line, then
+ * ceremony, place and month. Places are the reels' own location tags. All clips are 16:9
+ * (two reels were posted sideways and are shown upright).
+ */
 export const films: Film[] = [
   {
-    title: "A royal beginning to a forever written in love",
-    couple: "Ganesh & Shruti",
-    meta: "Wedding film · May 2026",
+    names: "Ganesh & Shruti",
+    line: "A royal beginning to a forever written in love",
+    meta: "Wedding film · Rajura · May 2026",
     video: "/videos/film-ganesh-shruti.mp4",
     poster: "film-01",
     reelUrl: "https://www.instagram.com/reel/DY9oZC3zjhm/",
   },
   {
-    title: "Love sealed with a promise",
-    couple: "Ganesh & Shruti",
-    meta: "Engagement · December 2025",
+    names: "Ganesh & Shruti",
+    line: "Love sealed with a promise",
+    meta: "Engagement · Samrat Celebration · December 2025",
     video: "/videos/film-ganesh-shruti-engagement.mp4",
     poster: "film-02",
     reelUrl: "https://www.instagram.com/reel/DScvAVqkwY5/",
   },
   {
-    title: "Two souls, one promise",
-    couple: "Engagement story",
-    meta: "July 2026",
+    line: "Two souls, one promise",
+    meta: "Engagement story · July 2026",
     video: "/videos/film-two-souls.mp4",
     poster: "film-03",
     reelUrl: "https://www.instagram.com/reel/DaseDujztAk/",
   },
   {
-    title: "Rutuj & Priyal",
-    couple: "Engagement",
-    meta: "October 2026",
+    names: "Rutuj & Priyal",
+    meta: "Engagement · October 2026",
     video: "/videos/film-rutuj-priyal.mp4",
     poster: "film-04",
     reelUrl: "https://www.instagram.com/reel/De6wrHZTwkD/",
   },
   {
-    title: "Akshay & Pranali",
-    couple: "Engagement story",
-    meta: "February 2026",
+    names: "Akshay & Pranali",
+    meta: "Engagement story · Ghugus · February 2026",
     video: "/videos/film-akshay-pranali.mp4",
     poster: "film-05",
     reelUrl: "https://www.instagram.com/reel/DUsHMvik0bT/",

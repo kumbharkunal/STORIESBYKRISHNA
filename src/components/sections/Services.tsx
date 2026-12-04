@@ -13,7 +13,8 @@ import { ChapterHeading } from "@/components/ui/ChapterHeading";
 /**
  * ३ What we capture.
  * Desktop (fine pointer): a floating print follows the cursor and wipes to the next
- * photo in the direction you move; the hovered row shifts, the others dim.
+ * photo in the direction you move, arriving as its negative and developing; the hovered
+ * row shifts, the others dim.
  * Touch: an accordion (grid-template-rows 0fr -> 1fr) with a photo and a WhatsApp ask.
  */
 export function Services({ img }: { img: ImageMap }) {
@@ -71,6 +72,10 @@ export function Services({ img }: { img: ImageMap }) {
               { clipPath: down ? "inset(0% 0% 100% 0%)" : "inset(100% 0% 0% 0%)", zIndex: 2 },
               { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "outExpo" },
             );
+            // The print arrives as its negative and develops over 1.5 s, darkroom to daylight
+            // (at 1.1 s it read as a faint warm cast, not a develop).
+            const neg = f.querySelector("[data-neg]");
+            if (neg) gsap.fromTo(neg, { opacity: 1 }, { opacity: 0, duration: 1.5, delay: 0.1, ease: "sine.inOut", overwrite: true });
           } else gsap.set(f, { zIndex: 1 });
         });
         current = index;
@@ -114,7 +119,7 @@ export function Services({ img }: { img: ImageMap }) {
   });
 
   return (
-    <section ref={root} id="services" aria-labelledby="services-title" className="relative overflow-clip px-gutter py-section">
+    <section ref={root} id="services" aria-labelledby="services-title" className="relative overflow-clip px-gutter pt-section pb-[clamp(2.5rem,4.5vw,4.5rem)]">
       <div className="mx-auto max-w-[1440px]">
         <ChapterHeading id="services-title" chapter={chapterOf("services")} />
 
@@ -128,12 +133,10 @@ export function Services({ img }: { img: ImageMap }) {
                 {/* The row's words are rendered once. The control for each layout lies over
                     them: a toggle on phones, a link on desktop. Each carries the title as hidden
                     text, so its name starts with the words it covers. */}
-                {/* Item numbers are small and grey, and the titles stay under the chapter
-                    headings' size, so a row never reads as the next chapter's title. */}
-                <div data-head className="relative grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-4 py-6 [grid-template-areas:'num_title_icon''num_line_icon'] lg:grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,30ch)_auto] lg:gap-x-6 lg:py-8 lg:[grid-template-areas:'num_title_line_icon']">
-                  <span lang="mr" aria-hidden className="self-start pt-1 text-sm text-smoke [grid-area:num] lg:self-center lg:pt-0 lg:text-base">
-                    {s.numeral}
-                  </span>
+                {/* No item numbers: the Devanagari numerals belong to the chapters alone, and
+                    the titles stay under the chapter headings' size, so a row never reads as
+                    the next chapter's title. */}
+                <div data-head className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-6 [grid-template-areas:'title_icon''line_icon'] lg:grid-cols-[minmax(0,1fr)_minmax(0,30ch)_auto] lg:gap-x-6 lg:py-8 lg:[grid-template-areas:'title_line_icon']">
                   <span
                     className="display text-[clamp(1.75rem,7vw,2.75rem)] leading-[1] font-[260] [grid-area:title] lg:text-[clamp(1.75rem,3.1vw,3rem)]"
                   >
@@ -235,6 +238,16 @@ export function Services({ img }: { img: ImageMap }) {
             <div key={s.title} data-frame data-index={i} className="absolute inset-0" style={{ clipPath: "inset(100% 0% 0% 0%)" }}>
               {/* Fixed size (at most 320 px): a 1x/2x srcset instead of every width. */}
               <Image src={images[s.image].src} alt="" width={320} height={400} className="h-full w-full object-cover" />
+              {/* Its safelight copy (same file, static filter): faded off as the print arrives,
+                  so each photo develops under the pointer, like the hero's. */}
+              <Image
+                src={images[s.image].src}
+                alt=""
+                width={320}
+                height={400}
+                data-neg
+                className="safelight absolute inset-0 h-full w-full object-cover"
+              />
             </div>
           ) : (
             <div

@@ -105,7 +105,7 @@ export function Films({ img }: { img: ImageMap }) {
   };
 
   return (
-    <section ref={root} id="films" aria-labelledby="films-title" className="relative overflow-clip py-section">
+    <section ref={root} id="films" aria-labelledby="films-title" className="relative overflow-clip pt-[clamp(2.5rem,4.5vw,4.5rem)] pb-section">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-4 px-gutter">
         <div>
           <ChapterHeading id="films-title" chapter={chapterOf("films")} />
@@ -175,9 +175,10 @@ export function Films({ img }: { img: ImageMap }) {
                     {copy.films.watch}
                   </span>
                 </div>
-                <p className="display mt-4 text-[clamp(1.35rem,2.2vw,2rem)] leading-tight font-[280]">{f.title}</p>
+                <p className="display mt-4 text-[clamp(1.35rem,2.2vw,2rem)] leading-tight font-[280]">{f.names ?? f.line}</p>
+                {f.names && f.line ? <p className="mt-1 font-display-italic text-bone/75 italic">{f.line}</p> : null}
                 <p className="caption mt-2 text-smoke">
-                  {f.couple} · {f.meta}
+                  {f.meta}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </p>
               </a>

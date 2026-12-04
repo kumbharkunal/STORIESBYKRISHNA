@@ -87,7 +87,9 @@ export function Process({ img }: { img: ImageMap }) {
                   {deva(i + 1)}
                 </span>
                 <h3 className="display relative text-h1 font-[240]">{step.title}</h3>
-                <p className={clsx("relative max-w-[40ch] text-lead lg:justify-self-end", paper ? "text-ink/75" : "text-bone/85")}>
+                {/* Every description starts on the same column line (right-aligned blocks of
+                    different lengths started at different x). */}
+                <p className={clsx("relative max-w-[40ch] text-lead", paper ? "text-ink/75" : "text-bone/85")}>
                   {step.body}
                 </p>
                 <div data-dim aria-hidden className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
