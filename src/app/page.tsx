@@ -76,7 +76,7 @@ export default function Home() {
         <Services img={pick(services.flatMap((s) => (s.image ? [s.image] : [])))} />
         <Films img={pick(films.map((f) => f.poster))} />
         <BehindTheLens img={pick(["ai-camera-still-life"])} />
-        <Process img={pick(["ai-ritual-flatlay"])} />
+        <Process />
         <GalleryWall img={pick([...GALLERY_ROW_A, ...GALLERY_ROW_B])} />
         <InstagramStrip />
         <Inquiry img={pick(["ai-bokeh-lights", "ai-marigold-petals"])} />

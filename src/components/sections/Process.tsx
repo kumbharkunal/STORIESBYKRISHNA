@@ -1,11 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import clsx from "clsx";
 import { useRef } from "react";
 import { useMotion } from "@/lib/motion";
 import { deva } from "@/lib/numerals";
-import type { ImageMap, SiteImage } from "@/content/image-map";
 import { chapterOf, copy } from "@/content/site";
 import { ChapterHeading } from "@/components/ui/ChapterHeading";
 
@@ -18,18 +16,17 @@ import { ChapterHeading } from "@/components/ui/ChapterHeading";
  * Darkroom to daylight: the cards go from the safelight (the first message) through the
  * amber of the developer to the finished print on paper (delivery), the same arc as the
  * hero's develop. Bone text reads at 10:1 or more on every dark tone; the paper card
- * takes ink text and a sindoor numeral (haldi fails on bone).
+ * takes ink text and a sindoor numeral (haldi fails on bone). One hairline for every card,
+ * and no photo inside one (washed to 16% it turned "Plan the day" grey-brown and broke the ramp).
  */
 const TONES = [
-  "border-sindoor/30 bg-darkroom bg-[radial-gradient(130%_100%_at_0%_0%,color-mix(in_oklab,var(--color-sindoor)_38%,transparent),transparent_70%)]",
-  "border-sindoor/20 bg-safelight bg-[radial-gradient(130%_100%_at_0%_0%,color-mix(in_oklab,var(--color-sindoor)_20%,transparent),transparent_70%)]",
-  "border-haldi/25 bg-developer bg-[radial-gradient(130%_100%_at_0%_0%,color-mix(in_oklab,var(--color-haldi)_20%,transparent),transparent_70%)]",
+  "border-line bg-darkroom bg-[radial-gradient(130%_100%_at_0%_0%,color-mix(in_oklab,var(--color-sindoor)_38%,transparent),transparent_70%)]",
+  "border-line bg-safelight bg-[radial-gradient(130%_100%_at_0%_0%,color-mix(in_oklab,var(--color-sindoor)_20%,transparent),transparent_70%)]",
+  "border-line bg-developer bg-[radial-gradient(130%_100%_at_0%_0%,color-mix(in_oklab,var(--color-haldi)_20%,transparent),transparent_70%)]",
   "paper border-ink/10",
 ];
-export function Process({ img }: { img: ImageMap }) {
-  const images = img as Record<string, SiteImage>;
+export function Process() {
   const root = useRef<HTMLElement>(null);
-  const flatlay = images["ai-ritual-flatlay"];
 
   useMotion(root, ({ gsap }) => {
     const mm = gsap.matchMedia();
@@ -69,16 +66,6 @@ export function Process({ img }: { img: ImageMap }) {
                   TONES[tone],
                 )}
               >
-                {i === 1 && flatlay ? (
-                  <Image
-                    src={flatlay.src}
-                    alt=""
-                    fill
-                    sizes="100vw"
-                    aria-hidden
-                    className="pointer-events-none object-cover opacity-[0.16]"
-                  />
-                ) : null}
                 <span
                   lang="mr"
                   aria-hidden
