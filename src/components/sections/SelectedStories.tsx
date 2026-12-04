@@ -207,7 +207,7 @@ export function SelectedStories({ img }: { img: ImageMap }) {
                       />
                       {/* Decorative marks are generated content (before:), so they stay out of
                           the link's text; screen readers hear "Ganesh and Shruti, Wedding, …". */}
-                      <p className="display absolute inset-x-0 bottom-[6%] px-[6%] text-[16cqi] leading-[0.9] font-[140] text-bone [text-shadow:0_1px_24px_rgb(0_0_0/0.35)]">
+                      <p className="display absolute inset-x-0 bottom-[6%] px-[6%] text-[16cqi] leading-[0.9] font-[140] text-bone [text-shadow:0_1px_3px_rgb(0_0_0/0.5),0_1px_24px_rgb(0_0_0/0.4)]">
                         {s.names.map((n, k) => (
                           <span key={n} className="block">
                             {k > 0 && (
