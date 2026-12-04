@@ -151,7 +151,7 @@ export const copy = {
   gallery: { pause: "Pause gallery", play: "Play gallery" },
   instagram: { cta: "Follow the stories" },
   inquiry: {
-    title: "Let's tell your story",
+    title: "Let’s tell your story",
     // Their own line from captions: "Book your special dates with us".
     lead: "Book your special dates.",
     submit: "Send on WhatsApp",
