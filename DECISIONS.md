@@ -303,6 +303,27 @@ Everything below was measured on the production build (`npm run build && npm run
 ## Phase 10 (ship)
 
 - **`.vercelignore`** keeps the brief, the original photos, the jury evidence, test output and the font files out of `vercel deploy` uploads. Git-connected builds only see committed files, and the build fetches the ITF fonts itself.
+- **Commit and push:** `feat: storiesbykrishna demo homepage` (6172d68), then `git push -u origin main` into the empty public repo. No sign-in was needed.
+- **Vercel project:** `vercel project inspect` found nothing, so `vercel project create storiesbykrishna`, then `vercel link`.
+  - A project created bare gets the "Other" preset, which served `public/` and answered 404 at `/`.
+  - `vercel.json` now declares `"framework": "nextjs"` (68da892), and the redeploy answers 200 at https://storiesbykrishna.vercel.app.
+- **`vercel link` wrote `.env.local`** (a Vercel OIDC token). It is ignored by git. The duplicate `.gitignore` lines it appended were reverted.
+- **`vercel git connect` failed:** the Vercel GitHub app has no access to `kumbharkunal/STORIESBYKRISHNA`. Only the owner can install or authorize it. Until then pushes don't deploy, so "a push to main redeploys" is unconfirmed.
+- **Live checks:**
+  - `noindex, nofollow` in the page.
+  - The designed 404, with a 404 status.
+  - robots.txt allows crawling, so crawlers can see the noindex.
+  - The three ITF fonts are served: the build fetched them from Fontshare.
+  - Images come back as AVIF from the optimizer.
+- **Chrome** (desktop at 1280 and the narrowest phone window Chrome allows):
+  - The hero, the smooth scroll and the word reveal work, and the menu opens.
+  - The console logged nothing on any reload.
+  - One edge: loading at phone width, then widening the window, shows a side print as its tone until the desktop source arrives. A fresh desktop load shows all three.
+- **Live Lighthouse** (docs/qa/lh-live-*):
+  - **Mobile, three runs:** Performance 85, 97, 97. The first had TBT 440 ms; the others 70 ms and 20 ms. LCP 2.4 to 2.6 s simulated, CLS 0.019. Accessibility 100, Best Practices 100.
+  - **Desktop:** Performance 99, Accessibility 100, Best Practices 100, LCP 0.6 s, TBT 0 ms, CLS 0.003.
+  - **SEO 69 on both:** `is-crawlable`, the required noindex.
+- **Vercel CLI** is 68.0.0; 68.6.0 is available and was not installed (rule 7).
 
 ## Progress
 
@@ -316,4 +337,4 @@ Everything below was measured on the production build (`npm run build && npm run
 - [x] Phase 7: mobile pass
 - [x] Phase 8: performance
 - [x] Phase 9: QA
-- [ ] Phase 10: ship
+- [x] Phase 10: ship (live; Git auto-deploy waits on the Vercel GitHub app)
