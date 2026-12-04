@@ -170,7 +170,7 @@ export function Films({ img }: { img: ImageMap }) {
                       className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-(--ease-out-quint) group-hover:scale-[1.02]"
                     />
                   )}
-                  <span className="caption absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full bg-ink/60 px-3 py-1.5 text-bone/90 backdrop-blur-sm">
+                  <span className="caption absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full bg-ink/75 px-3 py-1.5 text-bone/90">
                     <Play aria-hidden weight="fill" className="size-3" />
                     {copy.films.watch}
                   </span>
