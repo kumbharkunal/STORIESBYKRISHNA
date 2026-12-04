@@ -48,7 +48,7 @@ export function BehindTheLens({ img }: { img: ImageMap }) {
       <div className="mx-auto grid max-w-[1440px] items-center gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           {still ? (
-            <div data-frame className="relative aspect-[4/5] overflow-hidden bg-[#e5dccd]">
+            <div data-frame className="relative aspect-[4/5] overflow-hidden bg-bone-2">
               <div data-inner className="absolute inset-0">
                 <Image
                   src={still.src}

@@ -21,9 +21,9 @@ import { ChapterHeading } from "@/components/ui/ChapterHeading";
  * takes ink text and a sindoor numeral (haldi fails on bone).
  */
 const TONES = [
-  "border-sindoor/30 bg-[#1a0f0d] bg-[radial-gradient(130%_100%_at_0%_0%,rgb(163_32_28/0.38),transparent_70%)]",
-  "border-sindoor/20 bg-[#1c120e] bg-[radial-gradient(130%_100%_at_0%_0%,rgb(163_32_28/0.2),transparent_70%)]",
-  "border-haldi/25 bg-[#21170f] bg-[radial-gradient(130%_100%_at_0%_0%,rgb(201_161_90/0.2),transparent_70%)]",
+  "border-sindoor/30 bg-darkroom bg-[radial-gradient(130%_100%_at_0%_0%,color-mix(in_oklab,var(--color-sindoor)_38%,transparent),transparent_70%)]",
+  "border-sindoor/20 bg-safelight bg-[radial-gradient(130%_100%_at_0%_0%,color-mix(in_oklab,var(--color-sindoor)_20%,transparent),transparent_70%)]",
+  "border-haldi/25 bg-developer bg-[radial-gradient(130%_100%_at_0%_0%,color-mix(in_oklab,var(--color-haldi)_20%,transparent),transparent_70%)]",
   "paper border-ink/10",
 ];
 export function Process({ img }: { img: ImageMap }) {

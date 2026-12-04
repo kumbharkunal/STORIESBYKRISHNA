@@ -20,6 +20,12 @@ colors:
   silk-5: "#6E1412"
   vignette: "rgba(0,0,0,0.55)"
   glass-edge: "rgba(255,255,255,0.1)"
+  # process cards, darkroom to daylight: the safelit dark, then the developer's amber
+  darkroom: "#1A0F0D"
+  safelight: "#1C120E"
+  developer: "#21170F"
+  # a print's paper before its photograph loads (Behind the lens)
+  bone-2: "#E5DCCD"
 typography:
   display: "Zodiak Variable (ITF), weights 130–300"
   text: "Satoshi Variable (ITF), 400–500"

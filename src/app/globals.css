@@ -21,6 +21,11 @@
   --color-smoke: #9a9187;
   --color-umber: #6b6158;
   --color-line: rgb(242 235 224 / 0.12);
+  /* Process cards, darkroom to daylight; a print's paper before its photo loads. */
+  --color-darkroom: #1a0f0d;
+  --color-safelight: #1c120e;
+  --color-developer: #21170f;
+  --color-bone-2: #e5dccd;
 
   --font-display: var(--font-zodiak), "Times New Roman", serif;
   --font-display-italic: var(--font-zodiak-italic), var(--font-zodiak), "Times New Roman", serif;
