@@ -324,6 +324,14 @@ Everything below was measured on the production build (`npm run build && npm run
   - **Desktop:** Performance 99, Accessibility 100, Best Practices 100, LCP 0.6 s, TBT 0 ms, CLS 0.003.
   - **SEO 69 on both:** `is-crawlable`, the required noindex.
 - **Vercel CLI** is 68.0.0; 68.6.0 is available and was not installed (rule 7).
+- **Reported after launch: vertical swipes on the films row didn't scroll the page on a phone.**
+  - Cause: lenis.css gives `[data-lenis-prevent-horizontal]` `overscroll-behavior: contain` on both axes. The films row scrolls sideways, so its `overflow-y` computes to `auto`, and the row became a vertical scroll boundary. WebKit (iOS) stops a vertical swipe there.
+  - Fix: vertical overscroll is no longer contained (`overscroll-behavior-y: auto`), and the row's `overflow-y` is hidden, so it can't take a vertical gesture at all.
+  - Evidence: Chrome's emulation doesn't reproduce it, because Chrome chains past an axis that can't scroll. In WebKit the row's `overflow-y` reads `hidden` after the fix. Still to confirm on a real iPhone.
+- **Reported after launch: images slow to load.**
+  - Cause: on a fresh deploy every photo size is encoded on its first request. An AVIF took about 1.2 s cold against about 0.4 s from cache.
+  - Fix: `npm run warm:images` (scripts/warm-images.mjs) asks for all 900 variants (50 photos × 9 widths × AVIF and WebP) after a deploy. Vercel keeps optimized images per source image across deployments.
+  - After warming: 900 of 900 cached.
 
 ## Progress
 
