@@ -51,6 +51,7 @@ The tests start the server on port 3100 if it isn't already running. Run `npx pl
 | `node scripts/process-images.mjs` | Rebuilds every image from `assets-src/` (below) |
 | `node scripts/make-wordmark.mjs` | Redraws the wordmark paths |
 | `node scripts/measure-js.mjs [url]` | Gzipped JavaScript a Pixel 7 loads on first visit (needs the production server) |
+| `npm run warm:images [-- url]` | Asks the deployed image optimizer for every size of every photo, so no visitor waits for a first-time encode. Run after a deploy that adds or changes images |
 
 ## Where things live
 
@@ -79,6 +80,7 @@ Every photograph is listed in `assets-src/manifest.json` with its source file, c
    - `{ "inset": [top, right, bottom, left] }`: trims a baked-in border
 3. Run `node scripts/process-images.mjs`.
 4. Check the page at 390 px and 1440 px wide.
+5. After deploying, run `npm run warm:images`. A photo's first AVIF encode on Vercel takes about a second; the warmed copies are kept across deployments.
 
 Keep the `name` the same and nothing else needs to change. The film loops in `public/videos/` are muted H.264 MP4s, about 8 s each and under 2.5 MB. Their posters are listed in `src/content/services.ts`.
 

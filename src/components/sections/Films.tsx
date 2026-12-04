@@ -141,7 +141,7 @@ export function Films({ img }: { img: ImageMap }) {
       <ul
         ref={row}
         onFocus={reveal}
-        className="mt-10 flex snap-x snap-mandatory scroll-px-gutter gap-[clamp(1rem,2vw,2rem)] overflow-x-auto overscroll-x-contain px-gutter pb-4 [scrollbar-width:none] lg:mt-14 [&::-webkit-scrollbar]:hidden"
+        className="mt-10 flex snap-x snap-mandatory scroll-px-gutter gap-[clamp(1rem,2vw,2rem)] overflow-x-auto overflow-y-hidden overscroll-x-contain px-gutter pb-4 [scrollbar-width:none] lg:mt-14 [&::-webkit-scrollbar]:hidden"
         data-lenis-prevent-horizontal
       >
         {films.map((f) => {

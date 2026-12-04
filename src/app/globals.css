@@ -77,6 +77,14 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* lenis.css sets overscroll-behavior: contain (both axes) on its prevent attributes. On the
+   films row that trapped vertical swipes on phones: a sideways scroller is a vertical scroll
+   container too, so a swipe that started on it never reached the page. Sideways overscroll
+   stays contained; vertical swipes go through. */
+html.lenis :is([data-lenis-prevent-horizontal], [data-lenis-prevent-touch]) {
+  overscroll-behavior-y: auto;
+}
+
 /* Sections that receive focus from an in-page jump (SmoothScroll) are landing points, not
    controls: no ring around a whole chapter. */
 :where(main, section, footer)[tabindex="-1"]:focus {
