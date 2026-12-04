@@ -59,3 +59,6 @@ src/fonts/*.woff2
 docs/qa/phase7-before/
 docs/qa/phase8/
 docs/qa/playwright/
+
+# jury evidence (screenshots; the score card is copied to docs/qa)
+.jury/

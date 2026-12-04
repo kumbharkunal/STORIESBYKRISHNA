@@ -1,19 +1,19 @@
 "use client";
 
-// Loaded lazily through src/lib/motion.ts. Registers plugins and the easing tokens once.
-// Flip is not used.
+// Loaded lazily through src/lib/motion.ts, after GSAP core (a separate chunk, evaluated in its
+// own task). Registers ScrollTrigger and the easing tokens once. No SplitText (the manifesto
+// words are split on the server) and no CustomEase (src/lib/ease.ts solves the CSS curves).
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
-import { CustomEase } from "gsap/CustomEase";
+import { cubicBezier } from "./ease";
 
-gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
+gsap.registerPlugin(ScrollTrigger);
 
-// Easing tokens (same curves as the CSS --ease-* variables).
-CustomEase.create("outExpo", "0.16,1,0.3,1");
-CustomEase.create("outQuint", "0.22,1,0.36,1");
-CustomEase.create("inOutQuart", "0.76,0,0.24,1");
-CustomEase.create("drawer", "0.32,0.72,0,1");
+// Easing tokens: the same curves as the CSS --ease-* variables.
+gsap.registerEase("outExpo", cubicBezier(0.16, 1, 0.3, 1));
+gsap.registerEase("outQuint", cubicBezier(0.22, 1, 0.36, 1));
+gsap.registerEase("inOutQuart", cubicBezier(0.76, 0, 0.24, 1));
+gsap.registerEase("drawer", cubicBezier(0.32, 0.72, 0, 1));
 
 gsap.defaults({ ease: "outExpo", duration: 0.9 });
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -33,4 +33,4 @@ export const MQ = {
   fine: "(hover: hover) and (pointer: fine)",
 } as const;
 
-export { gsap, ScrollTrigger, SplitText };
+export { gsap, ScrollTrigger };

@@ -7,7 +7,7 @@ const SEEN = "sbk-seen";
 
 /**
  * "The first look": a sindoor silk antarpat with the wordmark drawn in, lowered
- * after ~1.15 s like the antarpat at the end of the mangalashtak, while the hero
+ * after ~0.95 s like the antarpat at the end of the mangalashtak, while the hero
  * develops behind it. The whole timeline is CSS (see globals.css), so it plays
  * from the first paint without waiting for JavaScript; the hero underneath is
  * server-rendered, so LCP is never delayed. JS only handles skip and cleanup.
@@ -73,13 +73,9 @@ export function Preloader() {
         ))}
       </svg>
 
-      <p className="caption absolute bottom-[calc(9%+3rem)] left-[max(1.25rem,var(--spacing-gutter))] text-bone/80">
+      <p className="caption absolute inset-x-0 bottom-[calc(9%+3rem)] text-center text-bone/80">
         Stories by Krishna Ghodmare · Maharashtra
       </p>
-      <span
-        data-counter
-        className="tabular caption absolute right-[max(1.25rem,var(--spacing-gutter))] bottom-[calc(9%+3rem)] text-bone/80"
-      />
     </div>
   );
 }

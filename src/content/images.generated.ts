@@ -6,385 +6,385 @@ export const images = {
     "src": "/images/ig/hero-shruti.jpg",
     "width": 1436,
     "height": 1795,
-    "tone": "#3b2a21",
+    "tone": "#201712",
     "alt": "Shruti in a maroon bridal lehenga, lit by one warm beam against a dark wall"
   },
   "ig-02": {
     "src": "/images/ig/hero-sakshi-rushikesh.jpg",
     "width": 1060,
     "height": 1327,
-    "tone": "#544436",
+    "tone": "#2d241d",
     "alt": "Sakshi and Rushikesh at night, she in a yellow lehenga, he in a white kurta"
   },
   "ig-03": {
     "src": "/images/ig/hero-paithani.jpg",
     "width": 1080,
     "height": 1350,
-    "tone": "#3f3638",
+    "tone": "#221d1e",
     "alt": "A woman in a purple paithani and nath, eyes closed, one hand raised to her brow, on a black backdrop"
   },
   "ig-04": {
     "src": "/images/ig/hero-shivani.jpg",
     "width": 1440,
     "height": 1800,
-    "tone": "#271310",
+    "tone": "#150a09",
     "alt": "Shivani in a red saree, smiling, against a dark backdrop"
   },
   "ig-05": {
     "src": "/images/ig/alt-priya.jpg",
     "width": 1600,
     "height": 2000,
-    "tone": "#30110f",
+    "tone": "#1a0908",
     "alt": "Priya in a pink saree on a black backdrop"
   },
   "ig-06": {
     "src": "/images/ig/story-ganesh-shruti.jpg",
     "width": 1439,
     "height": 1799,
-    "tone": "#836a5f",
+    "tone": "#463833",
     "alt": "Shruti resting her head on Ganesh's shoulder, smiling, red lehenga beside his white sherwani"
   },
   "ig-07": {
     "src": "/images/ig/story-sakshi-rushikesh.jpg",
     "width": 1060,
     "height": 1327,
-    "tone": "#34281e",
+    "tone": "#1c1510",
     "alt": "Sakshi and Rushikesh embracing under night lights"
   },
   "ig-08": {
     "src": "/images/ig/story-rutuj-priyal.jpg",
     "width": 1080,
     "height": 1350,
-    "tone": "#5b483a",
+    "tone": "#30261f",
     "alt": "Rutuj and Priyal standing close among green vines, white kurta and pink saree"
   },
   "ig-09": {
     "src": "/images/ig/story-bhupeshwer-akshta.jpg",
     "width": 1600,
     "height": 2000,
-    "tone": "#535443",
+    "tone": "#2c2d24",
     "alt": "Bhupeshwer holding Akshta close among leaves, white kurta and green saree"
   },
   "ig-10": {
     "src": "/images/ig/story-akshay-pranali.jpg",
     "width": 1079,
     "height": 1349,
-    "tone": "#826b63",
+    "tone": "#463935",
     "alt": "Akshay and Pranali walking away hand in hand along a garden path"
   },
   "ig-11": {
     "src": "/images/ig/story-rohan-nandini.jpg",
     "width": 1080,
     "height": 1350,
-    "tone": "#848277",
+    "tone": "#46463f",
     "alt": "Rohan and Nandini walking together across a lawn, both in white"
   },
   "ig-12": {
     "src": "/images/ig/story-priya.jpg",
     "width": 1077,
     "height": 1346,
-    "tone": "#250d0d",
+    "tone": "#140707",
     "alt": "Priya looking back over her shoulder in a pink saree, on a black backdrop"
   },
   "ig-13": {
     "src": "/images/ig/story-mayur-dipali.jpg",
     "width": 1080,
     "height": 1350,
-    "tone": "#493d2c",
+    "tone": "#272118",
     "alt": "Mayur and Dipali in a garden, her red lehenga beside his cream sherwani and red safa"
   },
   "ig-14": {
     "src": "/images/ig/svc-weddings.jpg",
     "width": 1080,
     "height": 1350,
-    "tone": "#765d56",
+    "tone": "#3f322e",
     "alt": "Ankush and Mayuri embracing, she in a red saree with green bangles, he in a red safa"
   },
   "ig-15": {
     "src": "/images/ig/svc-prewedding.jpg",
     "width": 1440,
     "height": 1800,
-    "tone": "#271c1d",
+    "tone": "#150f0f",
     "alt": "Abhijit and Akshra embracing in low night light"
   },
   "ig-16": {
     "src": "/images/ig/svc-engagement.jpg",
     "width": 1439,
     "height": 1799,
-    "tone": "#493e31",
+    "tone": "#27211a",
     "alt": "Ganesh and Shruti on a staircase at their engagement, black suit and silver gown"
   },
   "ig-17": {
     "src": "/images/ig/svc-haldi.jpg",
     "width": 1436,
     "height": 1795,
-    "tone": "#534729",
+    "tone": "#2c2616",
     "alt": "Samiksha in yellow on her haldi day, green bangles on her wrists"
   },
   "ig-18": {
     "src": "/images/ig/detail-mehndi-ring.jpg",
     "width": 1600,
     "height": 2000,
-    "tone": "#886854",
+    "tone": "#48372d",
     "alt": "Mehndi-covered hands, one slipping a ring onto the other"
   },
   "ig-19": {
     "src": "/images/ig/svc-groom.jpg",
     "width": 1440,
     "height": 1800,
-    "tone": "#888a83",
+    "tone": "#484946",
     "alt": "Sachin, the groom, walking towards the camera in a white kurta"
   },
   "ig-20": {
     "src": "/images/ig/svc-maternity.jpg",
     "width": 1080,
     "height": 1350,
-    "tone": "#485d43",
+    "tone": "#263224",
     "alt": "An expecting couple on a lawn, she in a blue floral dress"
   },
   "ig-27": {
     "src": "/images/ig/gal-01.jpg",
     "width": 1080,
     "height": 1349,
-    "tone": "#95796f",
+    "tone": "#50413b",
     "alt": "Ganesh and Shruti, foreheads close, laughing"
   },
   "ig-28": {
     "src": "/images/ig/gal-02.jpg",
     "width": 1080,
     "height": 1350,
-    "tone": "#843638",
+    "tone": "#461d1e",
     "alt": "Pranali in close-up, wearing a nath under a red dupatta"
   },
   "ig-29": {
     "src": "/images/ig/gal-03.jpg",
     "width": 1080,
     "height": 1346,
-    "tone": "#251d18",
+    "tone": "#14100d",
     "alt": "Shruti standing in a narrow beam of light"
   },
   "ig-30": {
     "src": "/images/ig/gal-04.jpg",
     "width": 1080,
     "height": 1440,
-    "tone": "#23100e",
+    "tone": "#130907",
     "alt": "Shivani laughing with her hands together, in a red saree"
   },
   "ig-31": {
     "src": "/images/ig/gal-05.jpg",
     "width": 1500,
     "height": 2000,
-    "tone": "#6e634d",
+    "tone": "#3a3529",
     "alt": "Rutuj lifting Priyal off her feet among the vines"
   },
   "ig-32": {
     "src": "/images/ig/gal-06.jpg",
     "width": 1080,
     "height": 1350,
-    "tone": "#857e6c",
+    "tone": "#47433a",
     "alt": "Akshta's mehndi-covered hands against her green saree"
   },
   "ig-33": {
     "src": "/images/ig/gal-07.jpg",
     "width": 1440,
     "height": 1793,
-    "tone": "#524239",
+    "tone": "#2c231e",
     "alt": "A couple in traditional Marathi wedding clothes, seated close, he in a white cap"
   },
   "ig-34": {
     "src": "/images/ig/gal-08.jpg",
     "width": 1080,
     "height": 1350,
-    "tone": "#5c4f56",
+    "tone": "#312a2e",
     "alt": "Ganesh and Shruti smiling, she in a purple saree"
   },
   "ig-35": {
     "src": "/images/ig/gal-09.jpg",
     "width": 1396,
     "height": 1752,
-    "tone": "#22170d",
+    "tone": "#120c07",
     "alt": "Sakshi in a yellow lehenga against a dark night backdrop"
   },
   "ig-36": {
     "src": "/images/ig/gal-10.jpg",
     "width": 1080,
     "height": 1440,
-    "tone": "#3d3637",
+    "tone": "#211d1d",
     "alt": "A close portrait in a blue paithani and nath"
   },
   "ig-37": {
     "src": "/images/ig/gal-11.jpg",
     "width": 1080,
     "height": 1440,
-    "tone": "#463f3e",
+    "tone": "#252221",
     "alt": "Hands holding a pair of baby shoes"
   },
   "ig-38": {
     "src": "/images/ig/gal-12.jpg",
     "width": 1080,
     "height": 1350,
-    "tone": "#97877e",
+    "tone": "#504843",
     "alt": "Pradnya and her groom walking, her red and green saree beside his white sherwani"
   },
   "ig-39": {
     "src": "/images/ig/gal-13.jpg",
     "width": 1080,
     "height": 1350,
-    "tone": "#7c6456",
+    "tone": "#42352e",
     "alt": "A bride in red with green bangles, smiling"
   },
   "ig-40": {
     "src": "/images/ig/gal-14.jpg",
     "width": 1440,
     "height": 1800,
-    "tone": "#141414",
+    "tone": "#0b0b0b",
     "alt": "Two silhouettes, foreheads together, against a bright light"
   },
   "ig-41": {
     "src": "/images/ig/gal-15.jpg",
     "width": 964,
     "height": 1120,
-    "tone": "#3f2224",
+    "tone": "#211213",
     "alt": "Aishwarya seated in a pink lehenga before a carved red screen"
   },
   "ig-42": {
     "src": "/images/ig/gal-16.jpg",
     "width": 1080,
     "height": 1080,
-    "tone": "#717171",
+    "tone": "#3c3c3c",
     "alt": "Black and white: the groom being helped with his shoes before the wedding"
   },
   "ig-43": {
     "src": "/images/ig/strip-1.jpg",
     "width": 1080,
     "height": 1350,
-    "tone": "#5b483a",
+    "tone": "#30261f",
     "alt": "Rutuj and Priyal's engagement"
   },
   "ig-44": {
     "src": "/images/ig/strip-2.jpg",
     "width": 1216,
     "height": 1520,
-    "tone": "#6b5e4a",
+    "tone": "#393228",
     "alt": "Reel: Rutuj and Priyal's engagement"
   },
   "ig-45": {
     "src": "/images/ig/strip-3.jpg",
     "width": 574,
     "height": 718,
-    "tone": "#715244",
+    "tone": "#3c2b24",
     "alt": "Reel: Two souls, one promise"
   },
   "ig-46": {
     "src": "/images/ig/strip-4.jpg",
-    "width": 1600,
-    "height": 2000,
-    "tone": "#565f40",
-    "alt": "Soulmate: Bhupeshwer and Akshta's engagement"
+    "width": 1568,
+    "height": 1960,
+    "tone": "#333728",
+    "alt": "Bhupeshwer twirls Akshta in front of a wall of creepers, white suit and green saree"
   },
   "ig-47": {
     "src": "/images/ig/strip-5.jpg",
     "width": 1080,
     "height": 1350,
-    "tone": "#843638",
+    "tone": "#461d1e",
     "alt": "Pranali's bridal portraits"
   },
   "ig-48": {
     "src": "/images/ig/strip-6.jpg",
     "width": 1077,
     "height": 1346,
-    "tone": "#281111",
+    "tone": "#150909",
     "alt": "Priya's haldi portraits"
   },
   "ig-49": {
     "src": "/images/ig/strip-7.jpg",
     "width": 1600,
     "height": 2000,
-    "tone": "#9d8777",
+    "tone": "#54483f",
     "alt": "Reel: Ganesh and Shruti's wedding film"
   },
   "ig-50": {
     "src": "/images/ig/strip-8.jpg",
     "width": 1077,
     "height": 1346,
-    "tone": "#7a4e3e",
+    "tone": "#412a21",
     "alt": "Shruti's bridal portraits"
   },
   "film-01": {
     "src": "/images/films/film-ganesh-shruti.jpg",
     "width": 1276,
     "height": 718,
-    "tone": "#64514c",
+    "tone": "#362b29",
     "alt": "Ganesh at the doorway in his sherwani and safa, from their wedding film"
   },
   "film-02": {
     "src": "/images/films/film-ganesh-shruti-engagement.jpg",
     "width": 1280,
     "height": 720,
-    "tone": "#64675d",
+    "tone": "#353732",
     "alt": "Ganesh and Shruti by the palms at their engagement"
   },
   "film-03": {
     "src": "/images/films/film-two-souls.jpg",
     "width": 1276,
     "height": 718,
-    "tone": "#746353",
+    "tone": "#3e352c",
     "alt": "A bride in a pink saree with mehndi, resting a hand at her ear"
   },
   "film-04": {
     "src": "/images/films/film-rutuj-priyal.jpg",
     "width": 1280,
     "height": 720,
-    "tone": "#6b6e53",
+    "tone": "#393a2c",
     "alt": "Rutuj and Priyal in a garden at their engagement"
   },
   "film-05": {
     "src": "/images/films/film-akshay-pranali.jpg",
     "width": 1280,
     "height": 720,
-    "tone": "#a29c99",
+    "tone": "#565351",
     "alt": "A flower arch and a brass lantern at Akshay and Pranali's engagement"
   },
   "ai-paithani-silk": {
     "src": "/images/ai/paithani-silk.jpg",
     "width": 1536,
     "height": 1024,
-    "tone": "#3b180d",
+    "tone": "#1f0d07",
     "alt": "AI-generated texture: maroon paithani silk with a gold zari border"
   },
   "ai-camera-still-life": {
     "src": "/images/ai/camera-still-life.jpg",
     "width": 1024,
     "height": 1280,
-    "tone": "#26150b",
+    "tone": "#140b06",
     "alt": "AI-generated still life: an unbranded camera on a carved teak window sill with marigold petals"
   },
   "ai-ritual-flatlay": {
     "src": "/images/ai/ritual-flatlay.jpg",
     "width": 1536,
     "height": 1024,
-    "tone": "#886e5c",
+    "tone": "#483b31",
     "alt": "AI-generated flat lay: green bangles, pearl mundavalya, haldi and a paithani corner on linen"
   },
   "ai-bokeh-lights": {
     "src": "/images/ai/bokeh-lights.jpg",
     "width": 1536,
     "height": 864,
-    "tone": "#341603",
+    "tone": "#1c0c02",
     "alt": "AI-generated abstract: warm out-of-focus lights"
   },
   "ai-darkroom": {
     "src": "/images/ai/darkroom.jpg",
     "width": 1536,
     "height": 1024,
-    "tone": "#2c0303",
+    "tone": "#170102",
     "alt": "AI-generated image: a darkroom under a red safelight"
   },
   "ai-marigold-petals": {
     "src": "/images/ai/marigold-petals.jpg",
     "width": 1024,
     "height": 1536,
-    "tone": "#150a02",
+    "tone": "#0b0501",
     "alt": "AI-generated image: marigold and rose petals falling on black"
   }
 } as const satisfies Record<string, SiteImage>;

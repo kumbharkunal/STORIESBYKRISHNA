@@ -5,7 +5,8 @@ import { useRef } from "react";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { useMotion } from "@/lib/motion";
 import type { ImageMap, SiteImage } from "@/content/image-map";
-import { contact, copy, marathiLine } from "@/content/site";
+import { chapterOf, contact, copy } from "@/content/site";
+import { ChapterHeading } from "@/components/ui/ChapterHeading";
 
 /** Behind the lens: a bone "print" section. Verified facts only. */
 export function BehindTheLens({ img }: { img: ImageMap }) {
@@ -66,9 +67,15 @@ export function BehindTheLens({ img }: { img: ImageMap }) {
           <p className="mt-3 text-sm text-umber">AI-generated still life, used as an illustration.</p>
         </div>
         <div className="lg:col-span-6 lg:col-start-7">
-          <h2 id="about-title" data-line className="display text-h1 font-[220] text-ink">
-            {copy.about.name}
-          </h2>
+          <div data-line>
+            <ChapterHeading
+              id="about-title"
+              chapter={{ ...chapterOf("about"), title: copy.about.name }}
+              size="h1"
+              onPaper
+              className="text-ink"
+            />
+          </div>
           <p data-line className="mt-3 text-lg text-umber">
             {copy.about.role}
           </p>
@@ -77,11 +84,6 @@ export function BehindTheLens({ img }: { img: ImageMap }) {
               {p}
             </p>
           ))}
-          <p data-line lang="mr" className="mt-8 text-2xl leading-snug text-sindoor">
-            {marathiLine.lines[0]}
-            <br />
-            {marathiLine.lines[1]}
-          </p>
           <a
             data-line
             href={contact.personalInstagram}

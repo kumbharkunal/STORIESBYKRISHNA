@@ -2,58 +2,79 @@ import clsx from "clsx";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 
 type Variant = "solid" | "outline" | "paper";
+type Size = "md" | "sm" | "nav";
 
 const base =
-  "group relative inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-full px-6 text-[0.95rem] font-medium tracking-[0.01em] select-none " +
-  "transition-[transform,background-color,color,border-color] duration-200 ease-(--ease-out-quint) active:scale-[0.97]";
+  "group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full font-medium tracking-[0.01em] select-none " +
+  "transition-[transform,border-color] duration-200 ease-(--ease-out-quint) active:scale-[0.97]";
 
-const variants: Record<Variant, string> = {
-  // bone on sindoor: 6.4:1
-  solid: "bg-sindoor text-bone",
-  outline: "border border-bone/35 text-bone hover:border-bone/70",
-  paper: "border border-ink/25 text-ink hover:border-ink/60",
+const sizes: Record<Size, string> = {
+  md: "min-h-11 px-6 text-[0.95rem]",
+  sm: "min-h-11 px-4 text-sm",
+  nav: "min-h-[42px] px-4 text-[0.9rem]",
+};
+
+// Contrast at rest and filled: bone on sindoor 6.4:1, ink on bone 16.8:1, bone on ink 16.8:1.
+const variants: Record<Variant, { rest: string; fill: string; label: string }> = {
+  solid: { rest: "bg-sindoor text-bone", fill: "bg-[#7d1714]", label: "" },
+  outline: { rest: "border border-bone/35 text-bone hover:border-bone", fill: "bg-bone", label: "group-hover:text-ink" },
+  paper: { rest: "border border-ink/25 text-ink hover:border-ink", fill: "bg-ink", label: "group-hover:text-bone" },
 };
 
 /**
- * The "develop" fill: a darker print layer rises from the bottom on hover,
- * like a sheet coming up in the developer tray. Transform only.
+ * The "develop" fill: a print layer rises from the bottom on hover, like a sheet coming up
+ * in the developer tray, and the label inverts with it. Transform only; under reduced motion
+ * the fill appears without travelling.
  */
 function Fill({ variant }: { variant: Variant }) {
-  if (variant !== "solid") return null;
   return (
     <span
       aria-hidden
-      className="absolute inset-0 translate-y-[101%] bg-[#7d1714] transition-transform duration-500 ease-(--ease-out-expo) group-hover:translate-y-0 motion-reduce:hidden"
+      className={clsx(
+        "absolute inset-0 translate-y-[101%] transition-transform duration-500 ease-(--ease-out-expo) group-hover:translate-y-0",
+        "motion-reduce:translate-y-0 motion-reduce:opacity-0 motion-reduce:transition-opacity motion-reduce:duration-200 motion-reduce:group-hover:opacity-100",
+        variants[variant].fill,
+      )}
     />
   );
 }
 
-type Common = { variant?: Variant; children: ReactNode; className?: string };
+function Label({ variant, children }: { variant: Variant; children: ReactNode }) {
+  return (
+    <span className={clsx("relative inline-flex items-center gap-2 transition-colors duration-300 ease-(--ease-out-quint)", variants[variant].label)}>
+      {children}
+    </span>
+  );
+}
+
+type Common = { variant?: Variant; size?: Size; children: ReactNode; className?: string };
 
 export function ButtonLink({
   variant = "solid",
+  size = "md",
   children,
   className,
   ...rest
 }: Common & AnchorHTMLAttributes<HTMLAnchorElement>) {
   return (
-    <a className={clsx(base, variants[variant], className)} {...rest}>
+    <a className={clsx(base, sizes[size], variants[variant].rest, className)} {...rest}>
       <Fill variant={variant} />
-      <span className="relative">{children}</span>
+      <Label variant={variant}>{children}</Label>
     </a>
   );
 }
 
 export function Button({
   variant = "solid",
+  size = "md",
   children,
   className,
   ...rest
 }: Common & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button className={clsx(base, variants[variant], className)} {...rest}>
+    <button className={clsx(base, sizes[size], variants[variant].rest, className)} {...rest}>
       <Fill variant={variant} />
-      <span className="relative">{children}</span>
+      <Label variant={variant}>{children}</Label>
     </button>
   );
 }

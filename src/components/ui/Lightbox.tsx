@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight, X } from "@phosphor-icons/react";
 import { startScroll, stopScroll } from "@/lib/scroll";
 import type { SiteImage } from "@/content/images.generated";
+import { deva } from "@/lib/numerals";
 
 export type LightboxItem = { image: SiteImage; caption: string };
 
@@ -84,8 +85,13 @@ export function Lightbox({
       {item && (
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between px-4 py-3 lg:px-8">
-            <span className="tabular caption text-smoke">
-              {String((index ?? 0) + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
+            <span className="text-sm text-smoke">
+              <span lang="mr" aria-hidden>
+                {deva((index ?? 0) + 1)} / {deva(items.length)}
+              </span>
+              <span className="sr-only">
+                Photo {(index ?? 0) + 1} of {items.length}
+              </span>
             </span>
             <button
               type="button"

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { images, type ImageId } from "@/content/images.generated";
-import { brand, contact } from "@/content/site";
+import { brand, chapterOf, contact } from "@/content/site";
 import { ButtonLink } from "@/components/ui/Button";
 
 const TILES: { id: ImageId; href: string }[] = [
@@ -14,7 +14,10 @@ const TILES: { id: ImageId; href: string }[] = [
   { id: "ig-50", href: "https://www.instagram.com/p/DYrhu2lE2XY/" },
 ];
 
-/** The 8 newest studio-authored posts, each linking to Instagram. Server-rendered, CSS-only hover. */
+/**
+ * ८ On Instagram: the 8 newest studio-authored posts, each linking to Instagram.
+ * Server-rendered, CSS-only hover with one cue (the unmodified Instagram logo).
+ */
 export function InstagramStrip() {
   return (
     <section id="instagram" aria-labelledby="instagram-title" className="px-gutter py-section">
@@ -22,9 +25,12 @@ export function InstagramStrip() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h2
             id="instagram-title"
-            className="display text-[clamp(1.5rem,8vw,5rem)] leading-none font-[220] [overflow-wrap:anywhere] lg:text-[clamp(2rem,5.5vw,5rem)]"
+            className="flex min-w-0 items-baseline gap-[0.3em] text-[clamp(1.5rem,8vw,5rem)] leading-none lg:text-[clamp(2rem,5.5vw,5rem)]"
           >
-            {brand.handle}
+            <span lang="mr" aria-hidden className="shrink-0 text-[0.5em] leading-none text-haldi">
+              {chapterOf("instagram").numeral}
+            </span>
+            <span className="display min-w-0 font-[220] [overflow-wrap:anywhere]">{brand.handle}</span>
           </h2>
           <ButtonLink href={contact.instagram} target="_blank" rel="noopener noreferrer" variant="outline">
             Follow the stories
@@ -39,7 +45,6 @@ export function InstagramStrip() {
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  data-cursor="View"
                   aria-label={`${img.alt} (Instagram, opens in a new tab)`}
                   className="group relative block aspect-[4/5] overflow-hidden bg-ink-2"
                 >

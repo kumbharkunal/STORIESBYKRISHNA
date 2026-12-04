@@ -7,7 +7,7 @@ import { ArrowUpRight, Plus } from "@phosphor-icons/react";
 import { useMotion } from "@/lib/motion";
 import type { ImageMap, SiteImage } from "@/content/image-map";
 import { services } from "@/content/services";
-import { chapters, copy, whatsappLink } from "@/content/site";
+import { chapterOf, copy, whatsappLink } from "@/content/site";
 import { ChapterHeading } from "@/components/ui/ChapterHeading";
 
 /**
@@ -20,127 +20,158 @@ export function Services({ img }: { img: ImageMap }) {
   const images = img as Record<string, SiteImage>;
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<number | null>(null);
+  // The panel that is still animating shut. A panel that is neither open nor closing skips
+  // layout altogether (content-visibility: hidden), so eight closed panels cost nothing.
+  const [closing, setClosing] = useState<number | null>(null);
+  const toggle = (i: number) => {
+    setClosing(open);
+    setOpen(open === i ? null : i);
+  };
 
   useMotion(root, ({ gsap, MQ }) => {
-    const contextSafe = <T,>(fn: T) => fn;
-    {
-      const mm = gsap.matchMedia();
-      mm.add(`${MQ.desktop} and ${MQ.fine}`, () => {
-        const section = root.current!;
-        const float = section.querySelector<HTMLElement>("[data-float]")!;
-        const frames = gsap.utils.toArray<HTMLElement>(float.querySelectorAll("[data-frame]"));
-        const rows = gsap.utils.toArray<HTMLElement>(section.querySelectorAll("[data-row]"));
-        const xTo = gsap.quickTo(float, "x", { duration: 0.6, ease: "power3" });
-        const yTo = gsap.quickTo(float, "y", { duration: 0.6, ease: "power3" });
-        const rTo = gsap.quickTo(float, "rotation", { duration: 0.8, ease: "power3" });
-        let lastX = 0;
-        let current = -1;
+    const mm = gsap.matchMedia();
+    mm.add(`${MQ.desktop} and ${MQ.fine}`, () => {
+      const section = root.current!;
+      const float = section.querySelector<HTMLElement>("[data-float]")!;
+      const frames = gsap.utils.toArray<HTMLElement>(float.querySelectorAll("[data-frame]"));
+      const rows = gsap.utils.toArray<HTMLElement>(section.querySelectorAll("[data-row]"));
+      const xTo = gsap.quickTo(float, "x", { duration: 0.6, ease: "power3" });
+      const yTo = gsap.quickTo(float, "y", { duration: 0.6, ease: "power3" });
+      const rTo = gsap.quickTo(float, "rotation", { duration: 0.8, ease: "power3" });
+      // The print sits beside the pointer, never under it: to the right, or to the left
+      // once the pointer is past the middle of the row (where the descriptor sits).
+      const RIGHT = 14;
+      const LEFT = -114;
+      let side = RIGHT;
+      let lastX = 0;
+      let current = -1;
 
-        const move = contextSafe!((e: PointerEvent) => {
-          const r = section.getBoundingClientRect();
-          xTo(e.clientX - r.left);
-          yTo(e.clientY - r.top);
-          rTo(gsap.utils.clamp(-6, 6, (e.clientX - lastX) * 0.4));
-          lastX = e.clientX;
-        });
-
-        const show = contextSafe!((index: number) => {
-          const idx = frames.findIndex((f) => f.dataset.index === String(index));
-          rows.forEach((row, i) =>
-            gsap.to(row, { opacity: i === index ? 1 : 0.4, x: i === index ? 24 : 0, duration: 0.45, ease: "outQuint" }),
-          );
-          if (idx < 0) {
-            gsap.to(float, { autoAlpha: 0, scale: 0.9, duration: 0.3 });
-            current = -1;
-            return;
-          }
-          const down = index > current;
-          gsap.to(float, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "outQuint" });
-          frames.forEach((f, i) => {
-            if (i === idx) {
-              gsap.fromTo(
-                f,
-                { clipPath: down ? "inset(0% 0% 100% 0%)" : "inset(100% 0% 0% 0%)", zIndex: 2 },
-                { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "outExpo" },
-              );
-            } else gsap.set(f, { zIndex: 1 });
-          });
-          current = index;
-        });
-
-        const leave = contextSafe!(() => {
-          rows.forEach((row) => gsap.to(row, { opacity: 1, x: 0, duration: 0.45, ease: "outQuint" }));
+      const show = (index: number, x: number, y: number) => {
+        rows.forEach((row, i) =>
+          gsap.to(row, { opacity: index < 0 || i === index ? 1 : 0.4, x: i === index ? 24 : 0, duration: 0.45, ease: "outQuint" }),
+        );
+        const idx = frames.findIndex((f) => f.dataset.index === String(index));
+        if (idx < 0) {
           gsap.to(float, { autoAlpha: 0, scale: 0.9, duration: 0.3 });
           current = -1;
+          return;
+        }
+        if (current < 0) {
+          // Appearing: start at the pointer instead of sliding in from the last spot.
+          xTo(x, x);
+          yTo(y, y);
+          gsap.set(float, { xPercent: side });
+        }
+        const down = index > current;
+        gsap.to(float, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "outQuint" });
+        frames.forEach((f, i) => {
+          if (i === idx) {
+            gsap.fromTo(
+              f,
+              { clipPath: down ? "inset(0% 0% 100% 0%)" : "inset(100% 0% 0% 0%)", zIndex: 2 },
+              { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "outExpo" },
+            );
+          } else gsap.set(f, { zIndex: 1 });
         });
+        current = index;
+      };
 
-        gsap.set(float, { autoAlpha: 0, scale: 0.9, xPercent: -50, yPercent: -60 });
-        const list = section.querySelector<HTMLElement>("[data-list]")!;
-        list.addEventListener("pointermove", move);
-        list.addEventListener("pointerleave", leave);
-        const enters = rows.map((row, i) => {
-          const fn = () => show(i);
-          row.addEventListener("pointerenter", fn);
-          return () => row.removeEventListener("pointerenter", fn);
-        });
-        return () => {
-          list.removeEventListener("pointermove", move);
-          list.removeEventListener("pointerleave", leave);
-          enters.forEach((off) => off());
-        };
-      });
-    }
+      // Driven by pointermove only: scrolling past a resting pointer fires enter/leave
+      // but no move, so the print never appears on its own.
+      const move = (e: PointerEvent) => {
+        const r = section.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        const next = x > r.width * 0.55 ? LEFT : RIGHT;
+        if (next !== side) {
+          side = next;
+          if (current >= 0) gsap.to(float, { xPercent: side, duration: 0.5, ease: "outQuint" });
+        }
+        const row = (e.target as Element).closest<HTMLElement>("[data-row]");
+        const index = row ? rows.indexOf(row) : -1;
+        if (index !== current) show(index, x, y);
+        xTo(x);
+        yTo(y);
+        rTo(gsap.utils.clamp(-6, 6, (e.clientX - lastX) * 0.4));
+        lastX = e.clientX;
+      };
+
+      const leave = () => {
+        rows.forEach((row) => gsap.to(row, { opacity: 1, x: 0, duration: 0.45, ease: "outQuint" }));
+        gsap.to(float, { autoAlpha: 0, scale: 0.9, duration: 0.3 });
+        current = -1;
+      };
+
+      gsap.set(float, { autoAlpha: 0, scale: 0.9, xPercent: side, yPercent: -50 });
+      const list = section.querySelector<HTMLElement>("[data-list]")!;
+      list.addEventListener("pointermove", move);
+      list.addEventListener("pointerleave", leave);
+      return () => {
+        list.removeEventListener("pointermove", move);
+        list.removeEventListener("pointerleave", leave);
+      };
+    });
   });
 
   return (
     <section ref={root} id="services" aria-labelledby="services-title" className="relative overflow-clip px-gutter py-section">
       <div className="mx-auto max-w-[1440px]">
-        <ChapterHeading id="services-title" chapter={chapters[2]} />
+        <ChapterHeading id="services-title" chapter={chapterOf("services")} />
 
+        <span id="services-ask" hidden>
+          Ask about this on WhatsApp (opens in a new tab)
+        </span>
         <ul data-list className="mt-12 border-t border-line lg:mt-16">
           {services.map((s, i) => {
             const img = s.image ? images[s.image] : null;
             const isOpen = open === i;
             const panelId = `service-${i}`;
             return (
-              <li key={s.title} data-row className="border-b border-line" data-cursor={img ? "View" : undefined}>
-                {/* Phones and tablets: accordion trigger */}
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                  onClick={() => setOpen(isOpen ? null : i)}
-                  className="flex w-full items-center gap-4 py-6 text-left lg:hidden"
-                >
-                  <span lang="mr" aria-hidden className="w-8 shrink-0 text-xl text-haldi">
+              <li key={s.title} data-row className="border-b border-line">
+                {/* The row's words are rendered once. The control for each layout lies over
+                    them and takes its name from them: a toggle on phones, a link on desktop. */}
+                <div data-head className="relative grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-4 py-6 [grid-template-areas:'num_title_icon''num_line_icon'] lg:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,30ch)_auto] lg:gap-x-6 lg:py-8 lg:[grid-template-areas:'num_title_line_icon']">
+                  <span lang="mr" aria-hidden className="self-start text-xl text-haldi [grid-area:num] lg:self-center lg:text-2xl">
                     {s.numeral}
                   </span>
-                  <span className="flex-1">
-                    <span className="display block text-[clamp(1.75rem,7vw,2.75rem)] leading-[1] font-[260]">{s.title}</span>
-                    <span className="mt-2 block text-smoke">{s.line}</span>
+                  <span
+                    id={`${panelId}-title`}
+                    className="display text-[clamp(1.75rem,7vw,2.75rem)] leading-[1] font-[260] [grid-area:title] lg:text-[clamp(2rem,4.2vw,4rem)]"
+                  >
+                    {s.title}
                   </span>
-                  <Plus
-                    aria-hidden
-                    weight="light"
-                    className={clsx("size-6 shrink-0 text-bone/70 transition-transform duration-300 ease-(--ease-out-quint)", isOpen && "rotate-45")}
-                  />
-                </button>
+                  <span id={`${panelId}-line`} className="mt-2 text-smoke [grid-area:line] lg:mt-0">
+                    {s.line}
+                  </span>
+                  <span aria-hidden className="[grid-area:icon]">
+                    <Plus
+                      weight="light"
+                      className={clsx("size-6 text-bone/70 transition-transform duration-300 ease-(--ease-out-quint) lg:hidden", isOpen && "rotate-45")}
+                    />
+                    <ArrowUpRight weight="light" className="hidden size-7 text-bone/60 lg:block" />
+                  </span>
 
-                {/* Desktop: the whole row asks about the service on WhatsApp; hover shows a print */}
-                <a
-                  href={whatsappLink(`Hi Stories By Krishna! I'd like to ask about: ${s.title}.`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hidden w-full items-center gap-6 py-8 lg:flex"
-                >
-                  <span lang="mr" aria-hidden className="w-14 shrink-0 text-2xl text-haldi">
-                    {s.numeral}
-                  </span>
-                  <span className="display flex-1 text-[clamp(2rem,4.2vw,4rem)] leading-[1] font-[260]">{s.title}</span>
-                  <span className="max-w-[30ch] text-smoke">{s.line}</span>
-                  <span className="sr-only"> Ask about this on WhatsApp (opens in a new tab)</span>
-                  <ArrowUpRight aria-hidden weight="light" className="size-7 shrink-0 text-bone/60" />
-                </a>
+                  {/* Phones and tablets: the row toggles its panel */}
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    aria-labelledby={`${panelId}-title`}
+                    aria-describedby={`${panelId}-line`}
+                    onClick={() => toggle(i)}
+                    className="absolute inset-0 lg:hidden"
+                  />
+                  {/* Desktop: the row asks about the service on WhatsApp; hover shows a print */}
+                  <a
+                    href={whatsappLink(`Hi Stories By Krishna! I'd like to ask about: ${s.title}.`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor="Ask"
+                    aria-labelledby={`${panelId}-title services-ask`}
+                    aria-describedby={`${panelId}-line`}
+                    className="absolute inset-0 hidden lg:block"
+                  />
+                </div>
 
                 {/* Mobile accordion panel */}
                 <div
@@ -151,8 +182,11 @@ export function Services({ img }: { img: ImageMap }) {
                     "grid transition-[grid-template-rows] duration-500 ease-(--ease-out-expo) lg:hidden",
                     isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
                   )}
+                  onTransitionEnd={(e) => {
+                    if (e.target === e.currentTarget && !isOpen) setClosing((c) => (c === i ? null : c));
+                  }}
                 >
-                  <div className="overflow-hidden">
+                  <div className={clsx("overflow-hidden", !isOpen && closing !== i && "[content-visibility:hidden]")}>
                     <div className="pb-8">
                       {img ? (
                         <div className="relative aspect-[16/10] overflow-hidden bg-ink-2">

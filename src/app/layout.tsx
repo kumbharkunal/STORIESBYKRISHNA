@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Tiro_Devanagari_Marathi } from "next/font/google";
-import { brand, flags } from "@/content/site";
+import { brand, flags, siteUrl } from "@/content/site";
 import "./globals.css";
 
 // Fontshare files are fetched by scripts/fetch-fonts.mjs (ITF FFL 2.0: no public-repo redistribution).
@@ -48,14 +48,15 @@ if(P&&P.supportedEntryTypes&&P.supportedEntryTypes.indexOf("largest-contentful-p
 new P(function(_,o){o.disconnect();clearTimeout(t);setTimeout(l,0)}).observe({type:"largest-contentful-paint",buffered:true})}
 else{addEventListener("load",function(){clearTimeout(t);l()})}}}catch(e){document.documentElement.classList.add("fonts-late")}`;
 
-const title = `${brand.fullName} · Wedding photography and films, Maharashtra`;
+const title = `${brand.fullName} · Wedding photography & films, Maharashtra`;
 const description =
   "Wedding and pre-wedding photography and films by Krishna Ghodmare in Maharashtra. Capturing moments that last a lifetime.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://storiesbykrishna.vercel.app"),
+  metadataBase: new URL(siteUrl),
   title,
   description,
+  alternates: { canonical: "/" },
   // Demo uses the client's photos before sign-off: no indexing until flags.indexable flips.
   robots: flags.indexable ? { index: true, follow: true } : { index: false, follow: false },
   openGraph: {

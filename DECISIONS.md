@@ -115,6 +115,62 @@ Measured on the production build with Lighthouse 13.6 (mobile, simulated throttl
 - In headless Chrome on this machine, the first frame reaches the screen about 650 ms after it is painted (software GPU raster).
 - So React DOM and the Next runtime (115 KB) are always inside the estimate, and no app-level change removes them.
 
+## Phase 9 (QA)
+
+Everything below was measured on the production build (`npm run build && npm run start -p 3100`).
+
+**Jury round 1** (critic 6.65, estimate about 7.8; card in docs/qa/jury-round-1.md) and what changed because of it:
+- **One numbering system.** Every section is a chapter numbered १–९ in page order (site.ts `chapters`), and the menu lists all nine, so it doubles as a table of contents. Process steps, the story index and counters use the same Devanagari digits (`src/lib/numerals.ts`).
+- **Intro once, shorter, no counter.** The cloth drops at 0.95 s (`--intro` 1.3 s on a first visit, 0.15 s after). The 000 → 100 counter is gone; the caption is centred. The 404 marks the visit as seen, so going home from it never replays the curtain.
+- **404:** the pill nav (wordmark and "Book a date"), a skip link, its own title, and links to three chapters.
+- **Hover:**
+  - Buttons fill like a print rising in the developer tray (`Button.tsx`); before, the outline buttons only changed a 1 px border.
+  - Text links draw a hairline (`.link-line`, globals.css).
+  - No cursor label sits over CTA text any more.
+  - Each Instagram tile has one cue: the unmodified logo.
+- **Services:**
+  - The row's words render once; the desktop link and the phone accordion button are laid over them.
+  - The preview print appears only on pointer movement, beside the pointer and never under it, so scrolling past a resting pointer shows nothing.
+- **Stories:**
+  - The section is held with CSS sticky instead of a ScrollTrigger pin, and its scroll runway is sized in CSS (see performance below).
+  - The held header sits below the pill nav.
+  - Each card's negative develops into colour as it crosses the screen.
+- **Process:** four cards sized to their words, each sticking 1.1 rem lower than the last, so the steps already read stay as a pile of edges.
+- **Footer:** an end card. The same logo as the nav, at about the size of their profile tile, draws in once with their line under it. Before, a full-width wordmark was scrubbed in under an h2-sized line, and at that size it read as a second logo.
+- **Photo tones:** a loading frame is the photo's mean colour × 0.4 (was × 0.75), so it reads as shadow, not a grey card.
+- **Instagram tile 4:** cropped above the burned-in "Soulmate" lettering.
+- **SEO and markup:**
+  - Canonical, robots.txt, sitemap.xml, and JSON-LD of verified facts only (name, phone, region, public profiles).
+  - Title under 70 characters.
+  - The masthead letters are generated content, so the h1 reads as one phrase.
+  - Gallery buttons are named in the served HTML.
+  - robots.txt allows crawling on purpose: a block would hide the page's own noindex.
+
+**Rejected critic suggestions:**
+- **Brand icons in cream:** ground rule 4 says the logos stay unmodified.
+- **Replacing "Capturing moments that last a lifetime." and "Collecting moments, not things.":** these are the studio's own words (rule 5).
+- **A photo of Krishna at work and a line per story:** no studio-credited photo of him exists in the feed, and per-story lines would be invented. Both are TODO(client).
+
+**Performance (phone first scroll was 22–42 fps):**
+- **Lazy per-section motion** (`src/lib/motion.ts`). A section lifts out of `content-visibility` and runs its GSAP setup only when it comes within 75% of a screen. Earlier sections always go first, one job per painted frame, and a section nobody scrolls to costs nothing.
+- **In-page links lift the sections above their target first** (`prepareJump`), and Lenis corrects once on arrival. iPhone 14 WebKit used to land 129 px short.
+- **Stories runway in CSS.** The tail's height is the track's travel, computed from the same card and gap values. It appears only under `.motion-ready` with no reduced-motion preference (the `scrub:` variant), so setup causes no layout shift. Before GSAP, without JS and under reduced motion, the row is a native scroll-snap row.
+- **Card widths are capped by viewport height,** so a 664 px tall phone still fits a whole card.
+- **Services:** closed panels use `content-visibility: hidden`, and the row heads use `content-visibility: auto`. Paint containment clipped the focus ring, so the ring is inset 5 px.
+- **Gallery:** the marquee's loop length is measured on resize, never per frame, and nothing runs while the wall is off screen.
+- **`contain-intrinsic-size` re-measured** per section at 390 and 1440 px (content box, padding excluded).
+- **Result:** phone 58–60 fps on the jury's first scroll (4× CPU, slow 4G), worst frame 33 ms.
+
+**Bugs found in QA:**
+- **Films row trapped the mouse wheel.** With Lenis on, `data-lenis-prevent` plus Lenis's own `overscroll-behavior: contain` meant a vertical wheel over the row moved nothing. It is now `data-lenis-prevent-horizontal`: vertical wheels scroll the page, and sideways swipes still scroll the row. Mouse users get previous and next arrows (fine pointers only).
+- **Headless Chrome drops to 30 fps while the film loops play** (viz matches the video's frame rate). This is why the stuck scroll above read as 30 fps on desktop. With the trap fixed, desktop scrolling reads 60 fps.
+- **Nav indicator** was always under the first link, because it was measured from the link (whose offsetParent is its own `li`). It is now measured from the `li`.
+- **axe test:** it now walks the page before analysing, because deferred sections were not yet laid out (a false target-size result).
+
+**Tools:**
+- `npx impeccable detect` at 1440 and 390×844: no findings (`--json` prints `[]`; the plain output prints nothing when clean).
+- Playwright (desktop Chrome, Pixel 7, iPhone 14 WebKit): 27 passed, 6 skipped (tests that run on one kind of device only).
+
 ## Progress
 
 - [x] Phase 0: discovery and plan (approved)
@@ -123,7 +179,7 @@ Measured on the production build with Lighthouse 13.6 (mobile, simulated throttl
 - [x] Phase 3: assets
 - [x] Phase 4: design system
 - [x] Phase 5: sections
-- [~] Phase 6: motion (built; review pass in Phase 9)
+- [x] Phase 6: motion (reviewed in Phase 9)
 - [x] Phase 7: mobile pass
 - [x] Phase 8: performance
 - [ ] Phase 9: QA

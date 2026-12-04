@@ -145,6 +145,16 @@ test("inquiry form builds the right WhatsApp URL", async ({ page }) => {
 
 test("axe: no serious or critical violations", async ({ page }) => {
   await open(page, { reduce: true });
+  // Sections below the fold stay deferred (content-visibility) until someone scrolls near
+  // them. Walk the page first, as a person would, so axe audits what they would see.
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    window.scrollTo(0, 0);
+  });
+  await page.waitForTimeout(400);
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .exclude("nextjs-portal")

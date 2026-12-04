@@ -58,13 +58,14 @@ for (const item of manifest.images) {
     .toBuffer({ resolveWithObject: true });
   await writeFile(join(outDir, `${item.name}.jpg`), data);
 
-  // While a photo loads, its frame shows a flat tone: the photo's mean colour, a little darker.
+  // While a photo loads, its frame shows a flat tone: the photo's mean colour, well darkened,
+  // so a frame still loading reads as shadow on the ink page rather than a grey card.
   // A CSS colour costs nothing to paint; a blurred SVG placeholder per image cost a document,
   // a decode and a filter each, all before the first frame.
   const { channels } = await sharp(data).stats();
   const tone = `#${channels
     .slice(0, 3)
-    .map((c) => Math.round(c.mean * 0.75).toString(16).padStart(2, "0"))
+    .map((c) => Math.round(c.mean * 0.4).toString(16).padStart(2, "0"))
     .join("")}`;
   out[item.id] = {
     src: `/images/${item.group}/${item.name}.jpg`,

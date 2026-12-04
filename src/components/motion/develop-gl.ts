@@ -47,7 +47,7 @@ export type DevelopGL = {
   dispose: () => void;
 };
 
-// The one deliberate exception to "one clock": this 1.6 s develop runs before GSAP is
+// The one deliberate exception to "one clock": this 1.25 s develop runs before GSAP is
 // loaded (GSAP is kept out of first-load JS), so it drives its own short-lived frames.
 const outExpo = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 

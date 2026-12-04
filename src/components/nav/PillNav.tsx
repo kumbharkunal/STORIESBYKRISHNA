@@ -4,13 +4,16 @@ import clsx from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { loadMotion, scheduleMotion } from "@/lib/motion";
 import { scrollToTarget, startScroll, stopScroll, useLenis } from "@/lib/scroll";
-import { nav, whatsappLink } from "@/content/site";
+import { chapters, nav, whatsappLink } from "@/content/site";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { Magnetic } from "@/components/motion/Magnetic";
+import { ButtonLink } from "@/components/ui/Button";
 import { MenuButton } from "./MenuButton";
 import { MobileMenu } from "./MobileMenu";
 
-const SECTIONS = ["story", "stories", "services", "films", "about", "contact"];
+// Every chapter, so the menu always marks where you are; the desktop indicator hides
+// in the chapters that have no link of their own (How it works, Gallery, On Instagram).
+const SECTIONS = chapters.map((c) => c.id);
 type Phase = "closed" | "opening" | "open" | "closing";
 
 export function PillNav() {
@@ -25,6 +28,8 @@ export function PillNav() {
   const [hidden, setHidden] = useState(false);
   const [past, setPast] = useState(false);
   const [indicator, setIndicator] = useState<string | null>(null);
+  // The link under the pointer or keyboard focus; the indicator follows it, then returns to the chapter in view.
+  const [pointed, setPointed] = useState<string | null>(null);
   // The sheet's social logos are only fetched once someone opens the menu.
   const [armed, setArmed] = useState(false);
   const lenis = useLenis();
@@ -44,19 +49,21 @@ export function PillNav() {
   }, []);
 
   // Sliding indicator: one highlight layer, windowed with clip-path (cheaper than layout animation).
+  const target = pointed ?? active;
   useLayoutEffect(() => {
     const measure = () => {
       const ul = list.current;
-      const link = ul?.querySelector<HTMLElement>(`a[href="#${active}"]`);
+      const link = ul?.querySelector<HTMLElement>(`a[href="#${target}"]`);
       if (!ul || !link) return setIndicator(null);
-      const left = link.offsetLeft;
+      // Measured on the li: the link's own offsetParent is its (relative) li, not the list.
+      const left = link.parentElement!.offsetLeft;
       const right = ul.clientWidth - (left + link.offsetWidth);
       setIndicator(`inset(0px ${right}px 0px ${left}px round 999px)`);
     };
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [active]);
+  }, [target]);
 
   // Hide on scroll down, return on scroll up (Lenis direction); always visible near the top.
   useEffect(() => {
@@ -205,13 +212,20 @@ export function PillNav() {
           past && !open && "shadow-[0_14px_40px_-18px_rgb(0_0_0/0.8)]",
         )}
       >
-        <a href="#top" aria-label="Stories By Krishna, back to top" className="flex min-h-11 items-center">
+        <a href="#top" aria-label="Stories By Krishna, back to top" className="link-line flex min-h-11 items-center [--line-at:6px]">
           <Wordmark decorative className="h-[24px] w-auto text-bone" />
         </a>
 
         {/* Desktop links with the sliding indicator */}
         <nav aria-label="Primary" className="hidden md:block">
-          <ul ref={list} className="relative flex items-center gap-1">
+          <ul
+            ref={list}
+            className="relative flex items-center gap-1"
+            onPointerLeave={() => setPointed(null)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPointed(null);
+            }}
+          >
             <span
               aria-hidden
               className={clsx(
@@ -221,15 +235,18 @@ export function PillNav() {
               style={{ clipPath: indicator ?? undefined }}
             />
             {nav.map((item) => {
-              const isActive = active === item.href.slice(1);
+              const id = item.href.slice(1);
+              const isActive = active === id;
               return (
                 <li key={item.href} className="relative">
                   <a
                     href={item.href}
                     aria-current={isActive ? "location" : undefined}
+                    onPointerEnter={(e) => e.pointerType === "mouse" && setPointed(id)}
+                    onFocus={() => setPointed(id)}
                     className={clsx(
                       "relative inline-flex min-h-11 items-center rounded-full px-3.5 text-[0.9rem] transition-colors duration-200",
-                      isActive ? "text-bone" : "text-bone/70 hover:text-bone",
+                      isActive || pointed === id ? "text-bone" : "text-bone/70",
                     )}
                   >
                     {item.label}
@@ -243,14 +260,9 @@ export function PillNav() {
         <div className="flex items-center gap-1">
           <span className="hidden md:inline-flex">
             <Magnetic>
-              <a
-                href={wa}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[42px] items-center rounded-full bg-sindoor px-4 text-[0.9rem] font-medium text-bone transition-transform active:scale-[0.97]"
-              >
+              <ButtonLink href={wa} target="_blank" rel="noopener noreferrer" size="nav">
                 Book a date
-              </a>
+              </ButtonLink>
             </Magnetic>
           </span>
           <span className="md:hidden">

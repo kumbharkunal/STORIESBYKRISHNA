@@ -7,8 +7,10 @@ import { useMotion } from "@/lib/motion";
 import { getLenis } from "@/lib/scroll";
 import type { ImageId, ImageMap, SiteImage } from "@/content/image-map";
 import { GALLERY_ROW_A as ROW_A, GALLERY_ROW_B as ROW_B, galleryCaptions as meta } from "@/content/gallery";
-import { copy } from "@/content/site";
+import { chapterOf, copy } from "@/content/site";
+import { ChapterHeading } from "@/components/ui/ChapterHeading";
 import { Lightbox, type LightboxItem } from "@/components/ui/Lightbox";
+import { Button } from "@/components/ui/Button";
 
 const ALL = [...ROW_A, ...ROW_B];
 
@@ -42,14 +44,24 @@ export function GalleryWall({ img }: { img: ImageMap }) {
         const offsets = rows.map(() => 0);
         const speed = desktop ? 40 : 28; // px per second
 
+        // One loop is one set of photos plus the gap before its copy. Measured when a row
+        // changes size, never per frame.
+        const loops = rows.map(() => 0);
+        const ro = new ResizeObserver(() =>
+          rows.forEach((row, i) => (loops[i] = (row.scrollWidth + (parseFloat(getComputedStyle(row).columnGap) || 0)) / 2)),
+        );
+        rows.forEach((row) => ro.observe(row));
+
+        // Nothing runs while the wall is off screen (not even the skew).
         const tick = (_t: number, dt: number) => {
+          if (!visible) return;
           const v = getLenis()?.velocity ?? 0;
           skewers.forEach((s) => s(gsap.utils.clamp(-maxSkew, maxSkew, v * 0.35)));
-          if (!visible || hover || pausedRef.current) return;
+          if (hover || pausedRef.current) return;
           rows.forEach((row, i) => {
-            const half = row.scrollWidth / 2;
+            if (!loops[i]) return;
             const dir = i % 2 === 0 ? -1 : 1;
-            offsets[i] = gsap.utils.wrap(-half, 0, offsets[i] + dir * speed * (dt / 1000));
+            offsets[i] = gsap.utils.wrap(-loops[i], 0, offsets[i] + dir * speed * (dt / 1000));
             gsap.set(row, { x: offsets[i] });
           });
         };
@@ -65,6 +77,7 @@ export function GalleryWall({ img }: { img: ImageMap }) {
         return () => {
           gsap.ticker.remove(tick);
           io.disconnect();
+          ro.disconnect();
           section.removeEventListener("pointerenter", enter);
           section.removeEventListener("pointerleave", leave);
         };
@@ -86,7 +99,7 @@ export function GalleryWall({ img }: { img: ImageMap }) {
               type="button"
               onClick={() => setIndex(ALL.indexOf(id))}
               data-cursor="View"
-              aria-label={dup ? undefined : `Open photo: ${img.alt}`}
+              aria-label={`Open photo: ${img.alt}`}
               aria-hidden={dup || undefined}
               tabIndex={dup ? -1 : 0}
               className="relative h-[26vh] shrink-0 overflow-hidden bg-ink-2 motion-reduce:[&:nth-child(n+9)]:hidden lg:h-[38vh]"
@@ -110,18 +123,18 @@ export function GalleryWall({ img }: { img: ImageMap }) {
   return (
     <section ref={root} id="gallery" aria-labelledby="gallery-title" className="relative overflow-clip py-section">
       <div className="mx-auto mb-10 flex max-w-[1440px] items-end justify-between gap-4 px-gutter lg:mb-14">
-        <h2 id="gallery-title" className="display text-h2 font-[300]">
-          {copy.gallery.title}
-        </h2>
-        <button
+        <ChapterHeading id="gallery-title" chapter={chapterOf("gallery")} />
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={() => setPaused((p) => !p)}
           aria-pressed={paused}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-bone/25 px-4 text-sm text-bone/85 transition-colors hover:border-bone/60 motion-reduce:hidden"
+          className="motion-reduce:hidden"
         >
           {paused ? <Play aria-hidden weight="light" className="size-4" /> : <Pause aria-hidden weight="light" className="size-4" />}
           {paused ? copy.gallery.play : copy.gallery.pause}
-        </button>
+        </Button>
       </div>
       <div className="flex flex-col gap-3 lg:gap-4">
         {row(ROW_A, "a")}

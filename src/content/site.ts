@@ -9,6 +9,9 @@ export const flags = {
   showFacebook: false,
 } as const;
 
+/** Production URL (metadata, robots, sitemap, JSON-LD). */
+export const siteUrl = "https://storiesbykrishna.vercel.app";
+
 export const brand = {
   name: "Stories By Krishna",
   fullName: "Stories By Krishna Ghodmare",
@@ -60,14 +63,24 @@ export const socials: Social[] = [
   { name: "Facebook", href: "", icon: "/brands/facebook.svg", enabled: flags.showFacebook },
 ];
 
-/** Chapters follow the page order, so the Devanagari numerals count something real. */
+/**
+ * Every section is a chapter, numbered in page order with Devanagari numerals: the page's
+ * one numbering system (story index, counters and process steps use the same digits).
+ */
 export const chapters = [
   { id: "story", numeral: "१", title: "The Promise" },
   { id: "stories", numeral: "२", title: "Stories" },
   { id: "services", numeral: "३", title: "What we capture" },
   { id: "films", numeral: "४", title: "Films" },
-  { id: "contact", numeral: "५", title: "Your story" },
+  { id: "about", numeral: "५", title: "Behind the lens" },
+  { id: "process", numeral: "६", title: "How it works" },
+  { id: "gallery", numeral: "७", title: "Gallery" },
+  { id: "instagram", numeral: "८", title: "On Instagram" },
+  { id: "contact", numeral: "९", title: "Your story" },
 ] as const;
+
+export type ChapterId = (typeof chapters)[number]["id"];
+export const chapterOf = (id: ChapterId) => chapters.find((c) => c.id === id)!;
 
 export const nav = [
   { label: "Stories", href: "#stories" },
@@ -77,15 +90,8 @@ export const nav = [
   { label: "Contact", href: "#contact" },
 ] as const;
 
-/** Mobile menu: the chapter list, plus About between Films and Your story. */
-export const menu = [
-  { label: "The Promise", href: "#story", numeral: "१" },
-  { label: "Stories", href: "#stories", numeral: "२" },
-  { label: "What we capture", href: "#services", numeral: "३" },
-  { label: "Films", href: "#films", numeral: "४" },
-  { label: "Behind the lens", href: "#about", numeral: "" },
-  { label: "Your story", href: "#contact", numeral: "५" },
-] as const;
+/** Mobile menu: the full chapter list, so it doubles as a table of contents. */
+export const menu = chapters.map((c) => ({ label: c.title, href: `#${c.id}`, numeral: c.numeral }));
 
 /** The studio's own Marathi caption (8 May 2026), split over two lines instead of a dash. */
 export const marathiLine = {
@@ -131,7 +137,6 @@ export const copy = {
   },
   process: {
     // TODO(client): confirm the steps and what is delivered. No durations or prices on purpose.
-    title: "How it works",
     steps: [
       { title: "Inquire", body: "Send your date and city on WhatsApp, or message us on Instagram." },
       { title: "Plan the day", body: "We talk through the rituals, the timings and the places you care about." },
@@ -139,7 +144,7 @@ export const copy = {
       { title: "Delivery", body: "You receive your edited photographs and film." },
     ],
   },
-  gallery: { title: "Gallery", pause: "Pause gallery", play: "Play gallery" },
+  gallery: { pause: "Pause gallery", play: "Play gallery" },
   instagram: { cta: "Follow the stories" },
   inquiry: {
     title: "Let's tell your story",
@@ -157,6 +162,7 @@ export const copy = {
   },
   notFound: {
     title: "This frame never developed.",
+    lead: "There is no page at this address. The stories are all on the home page.",
     link: "Back to the stories",
   },
 } as const;

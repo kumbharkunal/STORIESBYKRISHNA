@@ -26,8 +26,8 @@ export const MobileMenu = forwardRef<
       }}
     >
       <div className="glass absolute inset-0 rounded-[28px]" aria-hidden />
-      <nav aria-label="Chapters" className="relative flex flex-1 flex-col justify-center px-7 pt-20">
-        <ol className="grid gap-1">
+      <nav aria-label="Chapters" className="relative flex min-h-0 flex-1 flex-col justify-center overflow-y-auto px-7 pt-20 pb-4">
+        <ol className="grid">
           {menu.map((item) => {
             const isActive = active === item.href.slice(1);
             return (
@@ -39,12 +39,12 @@ export const MobileMenu = forwardRef<
                     onNavigate(item.href);
                   }}
                   aria-current={isActive ? "location" : undefined}
-                  className="flex min-h-12 items-baseline gap-4 py-1"
+                  className="flex min-h-11 items-baseline gap-4 py-0.5"
                 >
-                  <span lang="mr" aria-hidden className={clsx("w-7 text-xl", isActive ? "text-haldi" : "text-smoke")}>
-                    {item.numeral || "·"}
+                  <span lang="mr" aria-hidden className={clsx("w-7 text-lg", isActive ? "text-haldi" : "text-smoke")}>
+                    {item.numeral}
                   </span>
-                  <span className={clsx("display text-[clamp(2.1rem,10vw,3rem)] leading-[1.05] font-[260]", isActive ? "text-bone" : "text-bone/75")}>
+                  <span className={clsx("display text-[clamp(1.6rem,7.6vw,2.4rem)] leading-[1.1] font-[260]", isActive ? "text-bone" : "text-bone/75")}>
                     {item.label}
                   </span>
                   {isActive && <span aria-hidden className="ml-auto h-px w-8 self-center bg-haldi" />}

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import "lenis/dist/lenis.css";
-import { whenMotion } from "@/lib/motion";
+import { prepareJump, whenMotion } from "@/lib/motion";
 import { setLenis } from "@/lib/scroll";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
@@ -13,6 +13,20 @@ import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
  */
 export function SmoothScroll() {
   const reduce = usePrefersReducedMotion();
+
+  // An in-page link's target only has its final position once the sections above it are
+  // lifted, so lift them before the jump is planned (by Lenis's anchors or natively).
+  // Capture on window runs ahead of Lenis's own click handler.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href*='#']");
+      if (!(a instanceof HTMLAnchorElement) || a.pathname !== location.pathname || a.hash.length < 2) return;
+      const el = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+      if (el) prepareJump(el);
+    };
+    window.addEventListener("click", onClick, true);
+    return () => window.removeEventListener("click", onClick, true);
+  }, []);
 
   useEffect(() => {
     if (reduce) return;

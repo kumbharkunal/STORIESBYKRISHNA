@@ -18,14 +18,47 @@ import type { ImageMap } from "@/content/image-map";
 import { stories } from "@/content/stories";
 import { films, services } from "@/content/services";
 import { GALLERY_ROW_A, GALLERY_ROW_B } from "@/content/gallery";
+import { brand, contact, siteUrl } from "@/content/site";
 
 // Server-side: each client section gets only its own images (serialised into the HTML once),
 // so the full generated map never becomes part of the JavaScript bundle.
 const pick = (ids: ImageId[]): ImageMap => Object.fromEntries(ids.map((id) => [id, images[id]]));
 
+// Structured data: verified facts only (name, phone, region, public profiles). No address,
+// founding year or reviews: those are TODO(client).
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfessionalService",
+      "@id": `${siteUrl}/#studio`,
+      name: brand.fullName,
+      alternateName: brand.name,
+      description: "Wedding and pre-wedding photography and films in Maharashtra, India.",
+      url: siteUrl,
+      image: `${siteUrl}/opengraph-image`,
+      telephone: contact.phoneDisplay,
+      areaServed: { "@type": "State", name: "Maharashtra" },
+      sameAs: [contact.instagram, contact.threads],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: brand.fullName,
+      inLanguage: "en-IN",
+      publisher: { "@id": `${siteUrl}/#studio` },
+    },
+  ],
+};
+
 export default function Home() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <a
         href="#story"
         className="fixed top-3 left-3 z-[100] -translate-y-24 rounded-full bg-bone px-4 py-2 text-ink focus:translate-y-0"

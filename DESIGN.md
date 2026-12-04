@@ -1,7 +1,7 @@
 ---
 # gstack: design-md-format=spec
 name: Stories By Krishna Ghodmare — Darkroom to Daylight
-description: Demo homepage for a wedding photography and film studio in Vidarbha, Maharashtra. Opens like a wedding film's title card, then reads like a storybook in five chapters.
+description: Demo homepage for a wedding photography and film studio in Vidarbha, Maharashtra. Opens like a wedding film's title card, then reads like a storybook in nine chapters.
 colors:
   ink: "#0B0908"
   ink-2: "#15110F"
@@ -12,19 +12,28 @@ colors:
   smoke: "#9A9187"
   umber: "#6B6158"
   line: "rgba(242,235,224,0.12)"
+  # derived tones, one use each (see Colors)
+  silk-1: "#7D1714"
+  silk-2: "#9C1F1B"
+  silk-3: "#B0291F"
+  silk-4: "#86191A"
+  silk-5: "#6E1412"
+  vignette: "rgba(0,0,0,0.55)"
+  glass-edge: "rgba(255,255,255,0.1)"
 typography:
   display: "Zodiak Variable (ITF), weights 130–300"
   text: "Satoshi Variable (ITF), 400–500"
   marathi: "Tiro Devanagari Marathi 400 (OFL), no synthetic bold"
 rounded:
   photo: 0
+  focus: 2px
   input: 14px
   sheet: 28px
   pill: 999px
 spacing:
   base: 4px
   gutter: "clamp(1rem, 3vw, 2.5rem)"
-  section: "clamp(5rem, 12vw, 12rem)"
+  section: "clamp(4rem, 8vw, 8.5rem)"
 components: [PillNav, MobileMenu, Preloader, DevelopImage, ChapterHeading, Button, SocialLink, Lightbox, CursorFollower, Magnetic]
 ---
 
@@ -38,18 +47,18 @@ The site borrows two things from the client. Their logo is already a title card 
 
 | Section | Job |
 |---|---|
-| Preloader | First visit only. Title card, then the antarpat drops (≤ 1.4 s, tied to fonts and the hero image) |
+| Preloader | First visit only. Title card, then the antarpat drops at 0.95 s (CSS, no counter) |
 | Hero | Three prints and the "Stories" masthead, in the studio's own overlay style; book a date |
 | १ The Promise | One paragraph on what the studio does; words brighten as you read |
 | २ Stories | Eight couples from their posts, names set over the photo, each linking to the post |
 | ३ What we capture | Eight services; a print follows the cursor (desktop), accordion (phones) |
-| ४ Films | Five reels as muted loops; each opens the reel on Instagram |
-| Behind the lens | Verified facts about Krishna on a bone "print" section |
-| How it works | Four stacked steps, no prices or durations |
-| Gallery | Two moving rows of frames, a lightbox, a pause button |
-| Instagram | The eight newest studio-authored posts |
-| ५ Your story | Inquiry form that opens WhatsApp; direct contacts |
-| Footer | Their line, the giant wordmark, links |
+| ४ Films | Five reels as muted loops; each opens the reel on Instagram; arrows for mouse users |
+| ५ Behind the lens | Verified facts about Krishna on a bone "print" section |
+| ६ How it works | Four stacked steps, no prices or durations |
+| ७ Gallery | Two moving rows of frames, a lightbox, a pause button |
+| ८ On Instagram | The eight newest studio-authored posts |
+| ९ Your story | Inquiry form that opens WhatsApp; direct contacts |
+| Footer | End card: their logo with their line under it, then links |
 
 ## Colors
 
@@ -63,6 +72,12 @@ The site borrows two things from the client. Their logo is already a title card 
 | haldi | #C9A15A | Devanagari numerals, hairlines, focus ring on ink |
 | smoke | #9A9187 | secondary text on ink |
 | umber | #6B6158 | secondary text on bone |
+
+**Derived tones** (used in one place each, never as text colours):
+- **Antarpat silk:** a 112° sheen of sindoor shades on the preloader cloth, #7D1714 → #9C1F1B → #B0291F → #A3201C → #86191A → #6E1412.
+- **Vignette:** black at 55% (`rgb(0 0 0 / 0.55)`) at the edges of dark sections.
+- **Glass edge:** white at 10% (`rgb(255 255 255 / 0.1)`), the pill's hairline.
+- **Photo tones:** each photo's mean colour × 0.75 paints its box until the image loads (generated, per image).
 
 **Contrast (WCAG 2.x relative luminance):**
 
@@ -107,9 +122,12 @@ None of them comes from a mood board; each maps to the concept or the client's o
 
 ## Layout
 
-- **Grid:** 12 columns from 1024 px, 4 below; gutters `clamp(1rem,3vw,2.5rem)`; content max 1440 px; sections padded `clamp(5rem,12vw,12rem)`.
+- **Grid:** 12 columns from 1024 px, 4 below; gutters `clamp(1rem,3vw,2.5rem)`; content max 1440 px; sections padded `--spacing-section` (`clamp(4rem,8vw,8.5rem)`).
 - **Image width:** each photograph renders at ≤ ~560 CSS px on desktop, because Instagram masters are 1080–1440 px wide (a few are larger).
-- **Scroll stages:** the hero is 100svh. The stories track is pinned for one viewport and scrubs sideways. Process panels stack with CSS sticky.
+- **Scroll stages:**
+  - The hero is 100svh.
+  - Stories is held with CSS sticky while a runway scrolls past, and its track scrubs sideways. The runway is sized in CSS to the track's travel.
+  - Process cards stack with CSS sticky, each 1.1 rem lower than the last.
 
 ## Elevation & Depth
 
@@ -125,13 +143,15 @@ No drop shadows on content. Depth comes from ink ↔ bone scene changes, the pho
 ## Components
 
 - **PillNav:**
-  - Glass pill with links and an active indicator: one highlight layer windowed with clip-path, measured in `useLayoutEffect`.
+  - Glass pill with links and an active indicator: one highlight layer windowed with clip-path, measured from each link's `li` in `useLayoutEffect`. It follows the pointer or focus, then returns to the chapter in view.
   - Hides on scroll down and returns on scroll up; focusing anything inside it brings it back.
   - On phones, the menu button morphs into a cross (CSS) and the sheet grows out of the pill (clip-path, GSAP).
-- **Preloader:** the sindoor antarpat with a zari border and the wordmark, lowered to reveal the hero. Pure CSS: it plays before any JavaScript runs.
+- **Preloader:** the sindoor antarpat with a zari border, the wordmark and one caption, lowered at 0.95 s to reveal the hero. No counter. Pure CSS: it plays before any JavaScript runs. First visit only; the 404 marks the visit as seen.
 - **DevelopImage:** the colour photo is always painted. A safelight copy sits on top, and a CSS fade develops it. On capable desktops the OGL shader (lazy) takes over if it is ready before the fade starts.
-- **ChapterHeading:** a Devanagari numeral inline with the heading. There is never a kicker label above a heading.
-- **Button:** sindoor fill. On hover a darker "print" rises from the bottom, transform only.
+- **ChapterHeading:** a Devanagari numeral inline with the heading, १–९ in page order (every section is a chapter). There is never a kicker label above a heading.
+- **Button:** solid (sindoor), outline (bone hairline) or paper (on bone). On hover a fill rises from the bottom like a print in the developer tray and the label inverts. Transform only; under reduced motion the fill fades in.
+- **Text links:** `.link-line` draws a 1 px hairline under the words on hover and keyboard focus, so a link answers with more than a colour shift.
+- **Films row:** a native scroll-snap row. Swipe or trackpad scrolls it; fine pointers also get previous and next arrows, disabled at the ends.
 - **SocialLink:** the original thesvg logo as an `<img>` in a 44 px glass button.
 - **Lightbox:** native `<dialog>` with a focus trap, Esc, arrows and swipe.
 
@@ -156,8 +176,12 @@ No drop shadows on content. Depth comes from ink ↔ bone scene changes, the pho
 ## Motion
 
 - **Engines:**
-  - **CSS** plays the whole intro from the first paint: cloth, counter, title characters, side prints, fades and the develop. Every delay is keyed to `--intro`: 1.55 s on a first visit, 0.15 s on return visits or after a skip. CSS also handles hovers ≤ 180 ms, press states, the menu icon and the nav indicator.
-  - **GSAP** (core, ScrollTrigger, SplitText, CustomEase) owns every scroll-linked effect, the menu sheet, the marquee and the phone print cycle. It loads on the first sign of a person (pointer, touch, wheel, key or scroll) or 6 s after load once idle. `html.motion-ready` marks the moment, and components wait on `whenMotion()` (`src/lib/motion.ts`).
+  - **CSS** plays the whole intro from the first paint: cloth, title characters, side prints, fades and the develop. Every delay is keyed to `--intro`: 1.3 s on a first visit, 0.15 s on return visits or after a skip. CSS also handles hovers, press states, the menu icon and the nav indicator.
+  - **GSAP** (core and ScrollTrigger only) owns every scroll-linked effect, the menu sheet, the marquee and the phone print cycle.
+    - No SplitText: the manifesto's words are split on the server.
+    - No CustomEase: `src/lib/ease.ts` solves the CSS curves.
+    - It loads on the first sign of a person (pointer, touch, wheel, key or scroll) or 6 s after load once idle. `html.motion-ready` marks the moment.
+    - Each section sets up only when it comes within 75% of a screen, after every section above it, one job per painted frame (`useMotion` in `src/lib/motion.ts`).
   - **Lenis** (`autoRaf:false`) loads with GSAP and is driven by `gsap.ticker`.
   - **OGL** is a lazy chunk for the develop shader, on capable desktops only (≥ 1024 px, fine pointer, ≥ 4 cores, no Save-Data).
 - **Easing:**
@@ -173,14 +197,14 @@ No drop shadows on content. Depth comes from ink ↔ bone scene changes, the pho
 
 | Piece | Desktop (≥ 1024 px, motion OK) | Touch (< 1024 px, motion OK) | Reduced motion |
 |---|---|---|---|
-| Preloader | antarpat drops at 1.15 s (0.8 s); first visit only | same | none |
+| Preloader | antarpat drops at 0.95 s (0.8 s); first visit only | same | none |
 | Hero | develop 1.6 s; "Stories" chars rise; side prints clip in; mouse parallax ≤ 12 px; scroll parallax | develop on frame 1; every 5 s the next print wipes up over the last (clip-path, 1.2 s), paused offscreen; scroll parallax | colour photo, everything visible |
-| Manifesto | words 0.15 → 1 opacity, scrubbed | same | full opacity |
-| Stories | pinned track, scrub 1, inner parallax | pinned track, scrub 0.6, 80vw cards | native snap row |
+| Manifesto | words 0.4 → 1 opacity, scrubbed (0.4 keeps 3.3:1) | same | full opacity |
+| Stories | sticky section on a CSS runway, scrub 1, inner parallax, each print develops from its negative | same, scrub 0.6, 80vw cards | native snap row |
 | Services | follow print (quickTo 0.6 s), wipe by direction, tilt ≤ 6°, rows dim | accordion `0fr → 1fr` | accordion, no transition theatre |
-| Films | loops play ≥ 50% in view, hover 1.02, "Play" cursor | loops in view, snap row | posters only |
+| Films | loops play ≥ 50% in view, hover 1.02, "Play" cursor, arrows | loops in view, snap row | posters only |
 | Behind the lens | clip-path reveal + inner scale 1.15 → 1 | same | static |
-| Process | sticky stack, covered card → 0.94 + dim | same | stacked, static |
+| Process | sticky stack, each card 1.1 rem lower, covered card → 0.94 + dim | same | stacked, static |
 | Gallery | two rows on the ticker, skew ±8° from Lenis velocity, pause button | 26vh rows, skew ±4° | static grid |
 | Cursor and magnetic | fine pointer only | none | none |
 | Menu | n/a | clip-path sheet 0.6 s, links stagger 0.05 s, close at 1.5× | instant open |
@@ -190,9 +214,9 @@ No drop shadows on content. Depth comes from ink ↔ bone scene changes, the pho
 What reaches the screen first, and what waits:
 
 - **First paint:** server HTML, the stylesheet, Zodiak upright and Satoshi. The hero print is the LCP image (`fetchPriority="high"`).
-- **Photos:** each one paints a flat tone (its mean colour × 0.75, from the image pipeline) until it loads. No blur placeholders.
+- **Photos:** each one paints a flat tone (its mean colour × 0.4, from the image pipeline) until it loads, so a loading frame reads as shadow. No blur placeholders.
 - **After the first contentful frame** (`html.fonts-late`): Tiro Devanagari Marathi and Zodiak italic. Until then the Marathi lines and the byline use metric-matched stand-ins, hidden by the preloader on first visits.
-- **Below the fold:** sections use `content-visibility: auto` with measured `contain-intrinsic-size` until motion is ready, then render normally so ScrollTrigger measures the real layout.
+- **Below the fold:** sections use `content-visibility: auto` with measured `contain-intrinsic-size`. Each one lifts (renders normally) when you scroll near it, earlier sections first, so ScrollTrigger always measures the real layout. In-page links lift everything above their target before the jump.
 - **On interaction:** GSAP, Lenis, the cursor ring (fine-pointer desktops), the phone cycle's extra prints and the menu's logos.
 - **Budget:** first-load JS ≤ 180 KB gzip, measured with `node scripts/measure-js.mjs` (JS referenced by the HTML, plus anything fetched by load + 2 s).
 
@@ -211,7 +235,7 @@ What reaches the screen first, and what waits:
 | impeccable `cream-palette`, frontend-design "cream + serif + warm accent" | Bone is the print paper of the darkroom concept; it appears in two sections, not as the page ground |
 | impeccable `italic-serif-display` | One italic only: "by Krishna Ghodmare" |
 | impeccable `marquee` | The gallery wall is a brief requirement; it pauses on hover, offscreen and by button, and is static under reduced motion |
-| `numbered-section-labels` | Devanagari numerals count the five chapters in page order |
+| `numbered-section-labels` | Devanagari numerals count the nine chapters in page order, the page's one numbering system |
 | scroll-craft / genjutsu: scroll cue | Not used |
 
 More decisions, with dates: see DECISIONS.md.

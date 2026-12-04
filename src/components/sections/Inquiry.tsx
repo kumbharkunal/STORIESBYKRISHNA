@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useId, useState } from "react";
 import { CaretDown, Phone } from "@phosphor-icons/react";
 import type { ImageMap, SiteImage } from "@/content/image-map";
-import { chapters, contact, copy, eventTypes } from "@/content/site";
+import { chapterOf, contact, copy, eventTypes } from "@/content/site";
 import { buildInquiryText, isIndianMobile, whatsappUrl } from "@/lib/whatsapp";
 import { ChapterHeading } from "@/components/ui/ChapterHeading";
 import { Button } from "@/components/ui/Button";
@@ -64,7 +64,7 @@ export function Inquiry({ img }: { img: ImageMap }) {
 
       <div className="mx-auto grid max-w-[1440px] gap-14 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <ChapterHeading id="contact-title" chapter={{ ...chapters[4], title: copy.inquiry.title }} />
+          <ChapterHeading id="contact-title" chapter={{ ...chapterOf("contact"), title: copy.inquiry.title }} />
           <p className="mt-4 text-lead text-bone/85">{copy.inquiry.lead}</p>
 
           <form noValidate onSubmit={onSubmit} className="mt-10 grid gap-5 sm:grid-cols-2" aria-describedby={`${uid}-note`}>

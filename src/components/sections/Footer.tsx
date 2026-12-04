@@ -9,22 +9,27 @@ import type { ImageMap, SiteImage } from "@/content/image-map";
 import { contact, copy, nav, socials } from "@/content/site";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { SocialLink } from "@/components/brand/SocialLink";
+import { Button } from "@/components/ui/Button";
 
 export function Footer({ img }: { img: ImageMap }) {
   const images = img as Record<string, SiteImage>;
   const root = useRef<HTMLElement>(null);
   const silk = images["ai-paithani-silk"];
 
+  // The end card: the logo draws in line by line, once, the way it does on the curtain.
   useMotion(root, ({ gsap }) => {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const mark = root.current!.querySelector("[data-mark]")!;
       gsap.fromTo(
-        root.current!.querySelector("[data-mark]"),
-        { clipPath: "inset(100% 0% 0% 0%)" },
+        mark.querySelectorAll("[data-line]"),
+        { clipPath: "inset(0% 100% 0% 0%)" },
         {
           clipPath: "inset(0% 0% 0% 0%)",
-          ease: "none",
-          scrollTrigger: { trigger: root.current, start: "top 85%", end: "bottom bottom", scrub: 0.6 },
+          duration: 0.9,
+          ease: "outQuint",
+          stagger: 0.14,
+          scrollTrigger: { trigger: mark, start: "top 90%", once: true },
         },
       );
     });
@@ -43,10 +48,12 @@ export function Footer({ img }: { img: ImageMap }) {
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-ink via-ink/70 to-ink/40" />
 
       <div className="mx-auto max-w-[1440px]">
-        <p className="display max-w-[18ch] text-h2 font-[260] text-bone">{copy.footer.line}</p>
-
-        <div data-mark className="mt-14 lg:mt-20">
-          <Wordmark title="Stories By Krishna" className="h-auto w-full text-bone" />
+        {/* End card: their logo tile with one small line under it, like their photo overlays. */}
+        <div className="flex flex-col items-center text-center">
+          <div data-mark className="w-[min(70vw,500px)]">
+            <Wordmark title="Stories By Krishna" className="h-auto w-full text-bone" />
+          </div>
+          <p className="display mt-6 text-[clamp(1.25rem,2.2vw,1.75rem)] font-[300] text-bone/85 lg:mt-8">{copy.footer.line}</p>
         </div>
 
         <div className="mt-16 grid gap-10 border-t border-line pt-10 sm:grid-cols-3">
@@ -55,7 +62,7 @@ export function Footer({ img }: { img: ImageMap }) {
             <ul className="mt-4 grid gap-1">
               {nav.map((n) => (
                 <li key={n.href}>
-                  <a href={n.href} className="inline-flex min-h-11 items-center text-bone/85 hover:text-bone">
+                  <a href={n.href} className="link-line inline-flex min-h-11 items-center text-bone/85 hover:text-bone">
                     {n.label}
                   </a>
                 </li>
@@ -76,12 +83,17 @@ export function Footer({ img }: { img: ImageMap }) {
             <p className="caption text-smoke">Contact</p>
             <ul className="mt-4 grid gap-1">
               <li>
-                <a href={contact.tel} className="tabular inline-flex min-h-11 items-center text-bone/85 hover:text-bone">
+                <a href={contact.tel} className="link-line tabular inline-flex min-h-11 items-center text-bone/85 hover:text-bone">
                   {contact.phoneDisplay}
                 </a>
               </li>
               <li>
-                <a href={contact.instagramDm} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-bone/85 hover:text-bone">
+                <a
+                  href={contact.instagramDm}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-line inline-flex min-h-11 items-center text-bone/85 hover:text-bone"
+                >
                   Message on Instagram
                 </a>
               </li>
@@ -91,14 +103,10 @@ export function Footer({ img }: { img: ImageMap }) {
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4">
           <p className="text-sm text-smoke">{copy.footer.smallPrint}</p>
-          <button
-            type="button"
-            onClick={toTop}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-bone/25 px-4 text-sm text-bone/85 transition-colors hover:border-bone/60"
-          >
+          <Button type="button" variant="outline" size="sm" onClick={toTop}>
             <ArrowUp aria-hidden weight="light" className="size-4" />
             {copy.footer.backToTop}
-          </button>
+          </Button>
         </div>
       </div>
     </footer>

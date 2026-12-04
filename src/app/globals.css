@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* scrub: applies once GSAP has landed (html.motion-ready) and motion is welcome. Before
+   that, and with no JS or reduced motion, the plain layout stands (see SelectedStories). */
+@custom-variant scrub {
+  @media (prefers-reduced-motion: no-preference) {
+    :where(html.motion-ready) & {
+      @slot;
+    }
+  }
+}
+
 /* ── Tokens (see DESIGN.md) ─────────────────────────────────────────────── */
 @theme inline {
   --color-ink: #0b0908;
@@ -35,7 +45,7 @@
   --text-caption: 0.75rem;
   --text-caption--line-height: 1.4;
 
-  --spacing-section: clamp(5rem, 12vw, 12rem);
+  --spacing-section: clamp(4rem, 8vw, 8.5rem);
   --spacing-gutter: clamp(1rem, 3vw, 2.5rem);
 }
 
@@ -74,6 +84,18 @@ body {
   body {
     font-size: 1.0625rem;
   }
+}
+
+/* No one-word last lines in body copy; short headings balance their lines. */
+p,
+li,
+figcaption {
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 ::selection {
@@ -179,6 +201,34 @@ video {
   background-image: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgb(0 0 0 / 0.55) 100%);
 }
 
+/* ── Text links: a hairline draws in under the words ───────────────────────
+   On hover (pointer devices) and keyboard focus, so a text link answers with more than a
+   colour shift. --line-at moves the line (the wordmark links sit it under the logo). */
+.link-line {
+  position: relative;
+}
+.link-line::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--line-at, calc(50% - 0.8em));
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .link-line:hover::after {
+    scale: 1 1;
+  }
+}
+.link-line:focus-visible::after {
+  scale: 1 1;
+}
+
 /* ── Type helpers ───────────────────────────────────────────────────────── */
 .display {
   font-family: var(--font-display);
@@ -227,25 +277,17 @@ video {
 
 /* ── Intro timeline ─────────────────────────────────────────────────────────
    CSS-driven so it plays from the first paint, before any JavaScript runs.
-   First visit: the antarpat drops at 1.15 s and the hero starts 0.4 s later.
+   First visit: the antarpat drops at 0.95 s and the hero starts 0.35 s later; everything
+   has settled by 2.6 s (1.45 s on return visits).
    Return visits (html.seen) and skips (html.skip) start the hero at once. */
 :root {
-  --intro: 1.55s;
+  --intro: 1.3s;
 }
 html.seen,
 html.skip {
   --intro: 0.15s;
 }
 
-@counter-style pad3 {
-  system: extends decimal;
-  pad: 3 "0";
-}
-@property --n {
-  syntax: "<integer>";
-  inherits: false;
-  initial-value: 0;
-}
 @keyframes sbk-rise {
   from {
     transform: translateY(112%);
@@ -295,34 +337,26 @@ html.skip {
     clip-path: inset(0 0 0 0);
   }
 }
-@keyframes sbk-count {
-  from {
-    --n: 0;
-  }
-  to {
-    --n: 100;
-  }
-}
 
 @media (prefers-reduced-motion: no-preference) {
   [data-intro="char"] {
-    animation: sbk-rise 1.1s var(--ease-out-expo) both;
-    animation-delay: calc(var(--intro) + 0.15s + var(--i, 0) * 32ms);
+    animation: sbk-rise 0.95s var(--ease-out-expo) both;
+    animation-delay: calc(var(--intro) + 0.12s + var(--i, 0) * 30ms);
   }
   [data-intro="side"] {
-    animation: sbk-clip-up 1s var(--ease-out-expo) both;
-    animation-delay: calc(var(--intro) + 0.35s + var(--i, 0) * 120ms);
+    animation: sbk-clip-up 0.9s var(--ease-out-expo) both;
+    animation-delay: calc(var(--intro) + 0.28s + var(--i, 0) * 100ms);
   }
   [data-intro="fade"] {
-    animation: sbk-fade-up 0.6s var(--ease-out-quint) both;
-    animation-delay: calc(var(--intro) + 0.9s + var(--i, 0) * 60ms);
+    animation: sbk-fade-up 0.5s var(--ease-out-quint) both;
+    animation-delay: calc(var(--intro) + 0.62s + var(--i, 0) * 45ms);
   }
   [data-intro="develop"] {
-    animation: sbk-develop 1.6s var(--ease-out-expo) both;
+    animation: sbk-develop 1.25s var(--ease-out-expo) both;
     animation-delay: var(--intro);
   }
   [data-preloader] {
-    animation: sbk-cloth 0.8s var(--ease-in-out-quart) 1.15s both;
+    animation: sbk-cloth 0.75s var(--ease-in-out-quart) 0.95s both;
   }
   html.skip [data-preloader] {
     animation-delay: 0s;
@@ -332,43 +366,83 @@ html.skip {
     animation: sbk-wipe 0.6s var(--ease-out-quint) both;
     animation-delay: calc(var(--i, 0) * 120ms);
   }
-  [data-counter]::after {
-    counter-reset: n var(--n);
-    content: counter(n, pad3);
-    animation: sbk-count 1.1s var(--ease-out-quint) both;
-  }
 }
 
 /* ── First frame: defer the sections below the fold ─────────────────────────
-   Until GSAP has loaded (html.motion-ready, see src/lib/motion.ts), the sections below
-   the hero skip style, layout and paint while they are off screen, so the first frame
-   only pays for the hero. The deferral is lifted for good before any ScrollTrigger is
-   created, so pins and reveals always measure the real layout. --cis is each section's
-   measured height (phone, then desktop), used only until it first renders. ──────── */
-html:not(.motion-ready) :where(#story, #stories, #services, #films, #about, #process, #gallery, #instagram, #contact, body > footer) {
+   The sections below the hero skip style, layout and paint while they are off screen,
+   so the first frame only pays for the hero. Once GSAP has landed and a section comes
+   near (src/lib/motion.ts), it is lifted for good (data-live, same list as DEFERRED
+   there) just before its ScrollTriggers are created, after every section above it, so
+   reveals and the stories runway always measure the real layout. The rule keys on
+   data-live alone, so the html class flip (motion-ready) restyles nothing here. --cis is each section's measured
+   content height, padding excluded (phone at 390 px, then desktop at 1440 px), used only
+   until it first renders. ──────────────── */
+:where(#story, #stories, #services, #films, #about, #process, #gallery, #instagram, #contact, body > footer):not([data-live]) {
   content-visibility: auto;
   contain-intrinsic-size: auto var(--cis, 1000px);
 }
-#story { --cis: 510px; }
-#stories { --cis: 100svh; }
-#services { --cis: 1340px; }
-#films { --cis: 630px; }
-#about { --cis: 1130px; }
-#process { --cis: 2250px; }
-#gallery { --cis: 680px; }
-#instagram { --cis: 1230px; }
-#contact { --cis: 1360px; }
-body > footer { --cis: 1130px; }
+#story { --cis: 350px; }
+#stories { --cis: calc(100svh - 9rem); }
+#services { --cis: 1220px; }
+#films { --cis: 480px; }
+#about { --cis: 920px; }
+#process { --cis: 1000px; }
+#gallery { --cis: 535px; }
+#instagram { --cis: 1040px; }
+#contact { --cis: 1200px; }
+body > footer { --cis: 920px; }
 @media (min-width: 1024px) {
-  #story { --cis: 820px; }
-  #services { --cis: 1590px; }
-  #films { --cis: 1000px; }
-  #about { --cis: 1040px; }
-  #process { --cis: 2930px; }
-  #gallery { --cis: 1160px; }
-  #instagram { --cis: 1320px; }
-  #contact { --cis: 1030px; }
-  body > footer { --cis: 1280px; }
+  #story { --cis: 475px; }
+  #stories { --cis: calc(100svh - 7.25rem); }
+  #services { --cis: 1250px; }
+  #films { --cis: 650px; }
+  #about { --cis: 690px; }
+  #process { --cis: 1000px; }
+  #gallery { --cis: 815px; }
+  #instagram { --cis: 970px; }
+  #contact { --cis: 690px; }
+  body > footer { --cis: 695px; }
+}
+
+/* ── Stories runway ─────────────────────────────────────────────────────────
+   Card width and gap for the stories track, and the runway's tail: the scroll the held
+   (sticky) section takes to travel the whole track, i.e. the track's width (gutters, n
+   cards, n - 1 gaps) less the viewport's. It is sized here rather than by script, so
+   setting up the scrub never moves the page below it. ──────────────────────────────── */
+/* Each card's height is what the screen has left after the header, caption, progress bar
+   and padding (measured: about 24rem on phones, 21rem from sm, 19.5rem from lg), so the
+   held section always fits, even on a 664 px tall iPhone viewport. */
+[data-runway] {
+  --card: min(80vw, calc((100svh - 24.5rem) * 0.8));
+  --gap: clamp(1rem, 2.5vw, 2.5rem);
+  --gutter: clamp(1rem, 3vw, 2.5rem); /* = --spacing-gutter (inline theme values are not emitted) */
+}
+@media (min-width: 40rem) {
+  [data-runway] { --card: min(56vw, calc((100svh - 21rem) * 0.8)); }
+}
+@media (min-width: 64rem) {
+  [data-runway] { --card: min(38vw, 560px, calc((100svh - 19.5rem) * 0.8)); }
+}
+[data-runway-tail] {
+  display: none;
+  height: max(0px, 2 * var(--gutter) + var(--n) * var(--card) + (var(--n) - 1) * var(--gap) - 100vw);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(html.motion-ready) [data-runway-tail] { display: block; }
+}
+
+/* ── Services rows render one at a time ─────────────────────────────────────
+   Chrome renders a deferred section whole once it is within 1.5 screens of the viewport,
+   which put all eight rows in one 150 ms frame (4x CPU) a few swipes into the page. Each
+   row's head (numeral, title, line) now renders as it comes near; closed panels skip
+   layout on their own (Services.tsx). Paint is contained to the head, so the control
+   laid over it draws its focus ring inside. ──────────────────────────────────────── */
+#services [data-head] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 8.75rem;
+}
+#services [data-head] > :is(button, a):focus-visible {
+  outline-offset: -5px;
 }
 
 /* ── Reduced motion: everything visible, no loops ───────────────────────── */

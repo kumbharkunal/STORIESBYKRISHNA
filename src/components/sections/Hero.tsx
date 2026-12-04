@@ -199,11 +199,11 @@ export function Hero({ img }: { img: ImageMap }) {
             data-title
             className="pointer-events-none absolute inset-x-0 bottom-3 z-30 px-4 text-bone lg:bottom-auto lg:top-[52%] lg:z-10 lg:-translate-y-1/2 lg:px-0 lg:text-center"
           >
-            <span aria-hidden className="display inline-flex overflow-hidden pt-[0.06em] pb-[0.12em] text-[clamp(4.5rem,22vw,7rem)] leading-[0.82] font-[160] tracking-[-0.03em] lg:text-display-2xl lg:font-[130]">
+            <span aria-hidden className="display inline-block overflow-hidden whitespace-nowrap pt-[0.06em] pb-[0.12em] align-top text-[clamp(4.5rem,22vw,7rem)] leading-[0.82] font-[160] tracking-[-0.03em] lg:text-display-2xl lg:font-[130]">
+              {/* Each letter is generated content (data-ch), so the heading's own text is the
+                  plain phrase below, not "S t o r i e s" plus the phrase. */}
               {Array.from(copy.hero.title).map((ch, k) => (
-                <span key={k} data-intro="char" style={i(k)} className="inline-block">
-                  {ch}
-                </span>
+                <span key={k} data-intro="char" data-ch={ch} style={i(k)} className="inline-block before:content-[attr(data-ch)]" />
               ))}
             </span>
             <span className="sr-only">
@@ -229,7 +229,7 @@ export function Hero({ img }: { img: ImageMap }) {
           </p>
           <div data-intro="fade" style={i(3)} className="flex flex-wrap items-center gap-3">
             <Magnetic>
-              <ButtonLink href={wa} target="_blank" rel="noopener noreferrer" data-cursor="Book">
+              <ButtonLink href={wa} target="_blank" rel="noopener noreferrer">
                 {copy.hero.primaryCta}
               </ButtonLink>
             </Magnetic>
